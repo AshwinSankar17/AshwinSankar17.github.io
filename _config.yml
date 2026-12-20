@@ -255,7 +255,7 @@ sass:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ["robots.txt"]
+  exclude: ["robots.txt", "index.html", "assets/papercraft/*", "assets/papercraft/**/*"]
   uglifier_args:
     harmony: true
 
