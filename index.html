@@ -47,6 +47,8 @@ main{position:relative;z-index:2;display:grid;gap:1.6rem;max-width:40rem;padding
 .route .dot{width:13px;height:13px;margin-top:6px;border-radius:50%;background:var(--page);border:2px solid var(--ink);position:relative;z-index:1}
 .route a[aria-current="step"] .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--page),0 0 0 4px var(--accent)}
 .route a[aria-current="step"] .nm{font-weight:600}
+.route .tr{position:absolute;top:-5px;left:8.33%;width:30px;height:10px;margin-left:-15px;z-index:2;pointer-events:none;display:none;color:var(--accent)}
+.ride .route .tr{display:block}
 @media (max-width:640px){.route .nm{display:none}.route a[aria-current="step"] .nm{display:block;position:absolute;top:30px;white-space:nowrap;font-size:.8rem}
   .route li:first-child a[aria-current="step"] .nm{left:0}.route li:last-child a[aria-current="step"] .nm{right:0}.route{padding-bottom:1.1rem}}
 
@@ -76,7 +78,7 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 <nav class="route" aria-label="Stations">
   <ol>
-    <li><a href="#hello" data-k="0"><span class="dot"></span><span class="nm">Chennai</span></a></li>
+    <li><a href="#hello" data-k="0"><span class="dot"></span><span class="nm">Central</span></a></li>
     <li><a href="#papers" data-k="1"><span class="dot"></span><span class="nm">Papers</span></a></li>
     <li><a href="#use" data-k="2"><span class="dot"></span><span class="nm">Models and data</span></a></li>
     <li><a href="#bodhan" data-k="3"><span class="dot"></span><span class="nm">Bodhan AI</span></a></li>
@@ -91,7 +93,7 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
     <p class="lede">I build and evaluate speech models for Indian languages: text-to-speech, speech recognition, and the datasets under them.</p>
     <p class="roles">MS by Research at IIT Madras. At AI4Bharat with Prof. Mitesh Khapra since 2022. Speech at Bodhan AI.</p>
     <p>India is often called a voice-first nation: many people would rather speak to their phone than type, in one of 22 scheduled languages and many more besides. I work on making that possible, and lately on how to evaluate it honestly at scale.</p>
-    <p class="note">About the ride: every hill is cut to the loudness of a spoken word and printed with its waveform, and each coach carries the letter "a" in a different Indian script.</p>
+    <p class="note">About the ride: the tops of the glass skyline trace the loudness of spoken words, and each car of the train carries the letter "a" in two Indian scripts.</p>
     <p class="wait">Unfolding the countryside…</p>
     <div class="stop-nav"><button class="btn primary" data-go="next">Next stop: Papers</button></div>
     <p class="hint">Scroll, swipe or use the arrow keys to ride to the next stop.</p>
@@ -129,7 +131,7 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
       </ol>
     </div>
     <p class="note" style="margin-top:.9rem">Full list on <a href="https://scholar.google.com/citations?user=aSS-6e8AAAAJ">Google Scholar</a>.</p>
-    <div class="stop-nav"><button class="btn" data-go="prev">Back to Chennai</button><button class="btn primary" data-go="next">Next stop: Models and data</button></div>
+    <div class="stop-nav"><button class="btn" data-go="prev">Back to Central</button><button class="btn primary" data-go="next">Next stop: Models and data</button></div>
   </section>
 
   <section class="stop" id="use" data-k="2" aria-labelledby="use-h">
@@ -185,7 +187,7 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
       <li><a href="https://x.com/_iunravel">X</a></li>
     </ul>
     <p class="credits" style="margin-top:1.2rem">The ride is built in the browser with three.js and the MIT-licensed <a href="https://github.com/xikhar/papercraft">papercraft</a> kit by Shikhar. Type is Spectral and Noto Sans, under the SIL Open Font License.</p>
-    <div class="stop-nav"><button class="btn" data-go="prev">Back to Blog</button><button class="btn primary" data-go="first">Ride back to Chennai</button></div>
+    <div class="stop-nav"><button class="btn" data-go="prev">Back to Blog</button><button class="btn primary" data-go="first">Ride back to Central</button></div>
   </section>
 </main>
 

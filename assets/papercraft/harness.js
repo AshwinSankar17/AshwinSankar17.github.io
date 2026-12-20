@@ -269,8 +269,11 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
    * (the same along any polyline, e.g. P2.pathLine(ctrl).pts: across the view too), drifts(fn, { n, inside }) (marks gathered
    * in drifts: fn(px, py) at clustered sheet positions) }. Then the paper is multiplied in and the sheet laid down.
    */
-  function printGround(draw, { ppu = 22, seed = 20 } = {}) {
-    const G = bounds, gw = G.x1 - G.x0, gd = G.z1 - G.z0, W = Math.round(gw * ppu), H = Math.round(gd * ppu), rnd = P2.rng(seed);
+  // region { x0, x1 }: print one tile of a long world (each its own sheet, so no single texture outgrows a phone's
+  // limits); washes and torn edges are placed in world coordinates, so neighbouring tiles meet without a seam
+  let beyondLaid = false;
+  function printGround(draw, { ppu = 22, seed = 20, region = null } = {}) {
+    const G = region ? { ...bounds, ...region } : bounds, gw = G.x1 - G.x0, gd = G.z1 - G.z0, W = Math.round(gw * ppu), H = Math.round(gd * ppu), rnd = P2.rng(seed);
     // the sheet prints finer with the frame (PRINT), inside browser canvas limits; draw works in ppu pixels regardless
     const k = Math.min(PRINT, 16000 / Math.max(W, H), Math.sqrt(1.2e8 / (W * H))), dens = gw * gd / AREA0;
     const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
@@ -279,8 +282,10 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     const X = (x) => (x - G.x0) * ppu, Z = (z) => (z - G.z0) * ppu;
     g.fillStyle = ground; g.fillRect(0, 0, W, H);
     const washes = (cols, { scales = [[60, 180, 460, 0.3], [200, 50, 150, 0.2], [700, 10, 34, 0.12]] } = {}) => {
-      for (const [n0, r0, r1, a] of scales) for (let i = 0, n = Math.round(n0 * dens); i < n; i++) {
-        const x = rnd() * W, y = rnd() * H, r = r0 + rnd() * (r1 - r0), col = cols[Math.floor(rnd() * cols.length)];
+      const wr = P2.rng(seed * 7 + 3), WW = (bounds.x1 - bounds.x0) * ppu, densAll = (bounds.x1 - bounds.x0) * gd / AREA0;
+      for (const [n0, r0, r1, a] of scales) for (let i = 0, n = Math.round(n0 * (region ? densAll : dens)); i < n; i++) {
+        const x = wr() * (region ? WW : W) - (region ? (G.x0 - bounds.x0) * ppu : 0), y = wr() * H, r = r0 + wr() * (r1 - r0), col = cols[Math.floor(wr() * cols.length)];
+        if (x + r < 0 || x - r > W) continue;
         const gr = g.createRadialGradient(x, y, 0, x, y, r);
         gr.addColorStop(0, P2.rgba(col, a * 0.6)); gr.addColorStop(0.78, P2.rgba(col, a)); gr.addColorStop(0.9, P2.rgba(P2.shade(col, -0.15), a * 1.2)); gr.addColorStop(1, P2.rgba(col, 0));
         g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -290,7 +295,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       const out = [];
       for (let i = 0; i < pts.length; i++) {
         const [x0, z0] = pts[i], [x1, z1] = pts[(i + 1) % pts.length], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 0.18));
-        for (let k = 0; k < n; k++) { const t = k / n, j = (rnd() - 0.5) * 0.12 + Math.sin((x0 + z0 + t * L) * 1.7) * 0.05; out.push([x0 + (x1 - x0) * t + j, z0 + (z1 - z0) * t + j]); }
+        for (let k = 0; k < n; k++) { const t = k / n, hx = x0 + (x1 - x0) * t, hz = z0 + (z1 - z0) * t, hh = Math.sin(hx * 127.1 + hz * 311.7) * 43758.5453, j = (hh - Math.floor(hh) - 0.5) * 0.12 + Math.sin((x0 + z0 + t * L) * 1.7) * 0.05; out.push([x0 + (x1 - x0) * t + j, z0 + (z1 - z0) * t + j]); }
       }
       g.beginPath(); out.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.closePath();
       g.fillStyle = fill; g.fill(); g.strokeStyle = fringe; g.lineWidth = 0.15 * ppu; g.stroke();   // the torn paper's white fibrous edge, ~2-4 px on screen
@@ -366,10 +371,13 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     mat.normalMap.repeat.set((G.x1 - G.x0) / 5, (G.z1 - G.z0) / 5); mat.normalMap.needsUpdate = true;
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(G.x1 - G.x0, G.z1 - G.z0), mat);
     sheet.rotation.x = -Math.PI / 2; sheet.position.set((G.x0 + G.x1) / 2, 0, (G.z0 + G.z1) / 2); sheet.receiveShadow = true;
-    const farMap = paper.map.clone(); farMap.repeat.set(160, 160); farMap.needsUpdate = true; // plain card beyond the print
-    const beyond = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), paperMaterial({ color: ground, map: farMap }));
-    beyond.rotation.x = -Math.PI / 2; beyond.position.y = -0.02; beyond.receiveShadow = true;
-    scene.add(sheet, beyond);
+    scene.add(sheet);
+    if (!beyondLaid) {
+      beyondLaid = true;
+      const span = Math.max(800, bounds.x1 - bounds.x0 + 400), farMap = paper.map.clone(); farMap.repeat.set(span / 5, 160); farMap.needsUpdate = true;   // plain card beyond the print
+      const beyond = new THREE.Mesh(new THREE.PlaneGeometry(span, 800), paperMaterial({ color: ground, map: farMap }));
+      beyond.rotation.x = -Math.PI / 2; beyond.position.set((bounds.x0 + bounds.x1) / 2, -0.02, 0); beyond.receiveShadow = true; scene.add(beyond);
+    }
     return sheet;
   }
 

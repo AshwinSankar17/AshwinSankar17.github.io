@@ -47,10 +47,24 @@
     var h = stops[k].querySelector('h1, h2');
     if (h && started && document.activeElement && document.activeElement !== document.body && !stops[k].contains(document.activeElement)) h.focus({ preventScroll: true });
   });
+  // a small paper train rides the route strip with the real one
+  var tr = null, trAt = -1;
+  function trainMarker() {
+    var ol = document.querySelector('.route ol'); if (!ol) return;
+    tr = document.createElement('span'); tr.className = 'tr'; tr.setAttribute('aria-hidden', 'true');
+    tr.innerHTML = '<svg viewBox="0 0 30 10" width="30" height="10"><path d="M1 3h17c5 0 9 2 11 5.5H1z" fill="currentColor"/><path d="M3 4.5h11" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 1.2"/></svg>';
+    ol.appendChild(tr);
+    (function tick() {
+      var p = window.__ride && window.__ride.progress;
+      if (typeof p === 'number' && Math.abs(p - trAt) > 0.0005) { trAt = p; tr.style.left = ((0.5 + p * (N - 1)) / N * 100) + '%'; }
+      requestAnimationFrame(tick);
+    })();
+  }
   function start() {
     if (started || !window.__ride) return;
     started = true; moving = true;   // until the first arrival
     root.classList.add('ride');
+    if (!tr) trainMarker();
     hideAll();
     cur = location.hash ? indexOfHash() : window.__ride.k; mark(cur);   // a #section link, else where the scene starts (?stop=)
     window.__ride.go(cur, { instant: true });
