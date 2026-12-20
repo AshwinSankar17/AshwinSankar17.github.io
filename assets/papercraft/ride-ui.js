@@ -56,7 +56,7 @@
     ol.appendChild(tr);
     (function tick() {
       var p = window.__ride && window.__ride.progress;
-      if (typeof p === 'number' && Math.abs(p - trAt) > 0.0005) { trAt = p; tr.style.left = ((0.5 + p * (N - 1)) / N * 100) + '%'; }
+      if (typeof p === 'number' && Math.abs(p - trAt) > 0.0005) { trAt = p; tr.style.top = ((0.5 + p * (N - 1)) / N * 100) + '%'; }
       requestAnimationFrame(tick);
     })();
   }

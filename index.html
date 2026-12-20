@@ -38,21 +38,26 @@ main{position:relative;z-index:2;display:grid;gap:1.6rem;max-width:40rem;padding
 .wait{font-style:italic;opacity:.75;margin:0}
 .scene-ready .wait,.scene-failed .wait{display:none}
 
-/* the route: a printed ticket strip of the stations */
-.route{position:fixed;z-index:4;top:var(--g);left:var(--g);width:min(44rem,calc(100vw - 2*var(--g)));background:var(--paper),var(--page);border-radius:2px 4px 3px 5px;
-  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact);padding:.3rem .7rem}
-.route ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
-.route ol::before{content:"";position:absolute;left:8%;right:8%;top:19px;border-top:2px dashed rgb(59 37 22 / .55)}
-.route a{position:relative;display:grid;justify-items:center;align-content:start;gap:.2rem;min-height:44px;padding:.35rem 0 .2rem;text-decoration:none;font-size:.82rem;line-height:1.15;text-align:center}
-.route .dot{width:13px;height:13px;margin-top:6px;border-radius:50%;background:var(--page);border:2px solid var(--ink);position:relative;z-index:1}
+/* the route: a narrow ticket strip down the left edge, one dot per station */
+.route{position:fixed;z-index:4;top:var(--g);left:var(--g);background:var(--paper),var(--page);border-radius:2px 4px 3px 5px;
+  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact);padding:.45rem .8rem .45rem .35rem}
+.route ol{list-style:none;margin:0;padding:0 0 0 16px;display:flex;flex-direction:column;position:relative}
+.route ol::before{content:"";position:absolute;left:22.5px;top:22px;bottom:22px;border-left:2px dashed rgb(59 37 22 / .55)}
+.route a{position:relative;display:flex;align-items:center;gap:.6rem;min-height:44px;text-decoration:none;font-size:.82rem;line-height:1.15;white-space:nowrap}
+.route .dot{flex:none;width:13px;height:13px;border-radius:50%;background:var(--page);border:2px solid var(--ink);position:relative;z-index:1}
 .route a[aria-current="step"] .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--page),0 0 0 4px var(--accent)}
 .route a[aria-current="step"] .nm{font-weight:600}
 .beta{display:inline-block;margin-left:.4em;padding:.05em .45em;font-size:.72rem;font-weight:600;vertical-align:.15em;border:1.5px solid currentColor;border-radius:2px 4px 3px 5px;color:var(--accent)}
 .news{border-left:3px solid var(--accent);padding-left:.7rem}
-.route .tr{position:absolute;top:-5px;left:8.33%;width:30px;height:10px;margin-left:-15px;z-index:2;pointer-events:none;display:none;color:var(--accent)}
+.route .tr{position:absolute;left:0;top:8.33%;width:10px;height:30px;margin-top:-15px;z-index:2;pointer-events:none;display:none;color:var(--accent)}
+.route .tr svg{display:block;transform:translateX(10px) rotate(90deg);transform-origin:0 0}
 .ride .route .tr{display:block}
-@media (max-width:640px){.route .nm{display:none}.route a[aria-current="step"] .nm{display:block;position:absolute;top:30px;white-space:nowrap;font-size:.8rem}
-  .route li:first-child a[aria-current="step"] .nm{left:0}.route li:last-child a[aria-current="step"] .nm{right:0}.route{padding-bottom:1.1rem}}
+/* phones: the strip moves to the top right corner, above the sheet, and shows only the dots and the current station */
+@media (max-width:640px){
+  .route{top:calc(var(--g) + env(safe-area-inset-top));left:auto;right:var(--g);transform:none;padding:.3rem .45rem .3rem .2rem}
+  .route ol{padding-left:14px}.route ol::before{left:20.5px;top:18px;bottom:18px}
+  .route a{min-height:36px;gap:0}.route .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .route a[aria-current="step"] .nm{position:absolute;right:calc(100% + .7rem);width:auto;height:auto;clip:auto;overflow:visible;padding:.15rem .45rem;background:var(--paper),var(--page);box-shadow:var(--cut),var(--contact);border-radius:2px 4px 3px 5px;font-size:.8rem}}
 
 /* ---- the ride: the page stops scrolling; each stop is a sheet that slides up when the train arrives ---- */
 html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
