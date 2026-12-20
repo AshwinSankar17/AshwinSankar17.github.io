@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ashwin Sankar — speech models for Indian languages</title>
+<meta name="description" content="Ashwin Sankar builds and evaluates text-to-speech and speech recognition for Indian languages at IIT Madras, AI4Bharat and Bodhan AI.">
+<meta property="og:title" content="Ashwin Sankar">
+<meta property="og:description" content="Speech models, datasets and evaluation for Indian languages.">
+<meta property="og:image" content="https://ashwinsankar17.github.io/assets/papercraft/portrait.jpg">
+<meta property="og:url" content="https://ashwinsankar17.github.io/">
+<meta name="theme-color" content="#E3E6EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16 8 6v20zM8 6l6 18V10zM14 10l6 12V4zM20 4l6 20V12zM26 12l4 4-4 8z' fill='%23E4007C'/%3E%3Cpath d='M8 6v20l6-2V10zM20 4v18l6 2V12z' fill='%231C1E5A'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/papercraft/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="assets/papercraft/three.module.min.js">
+<style>
+@font-face{font-family:"Anybody";src:url(assets/papercraft/fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:"Spectral";src:url(assets/papercraft/fonts/spectral-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Spectral";src:url(assets/papercraft/fonts/spectral-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Spectral";src:url(assets/papercraft/fonts/spectral-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Spectral";src:url(assets/papercraft/fonts/spectral-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+
+:root{
+  --paper:#E3E6EC;   /* sugar paper, the table everything sits on */
+  --ink:#1C1E5A;     /* indigo ink */
+  --rani:#E4007C;    /* kite-paper pink */
+  --haldi:#F5B700;   /* turmeric */
+  --peacock:#007C83;
+  --news:#FAF8F2;    /* newsprint slips */
+  --lift:0 1px 0 rgba(28,30,90,.10), 0 14px 22px -14px rgba(28,30,90,.45);
+  --gutter:clamp(1.25rem,5vw,4.5rem);
+  --display:"Anybody",ui-sans-serif,system-ui,sans-serif;
+  --body:"Spectral",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.62 var(--body);font-kerning:normal;text-rendering:optimizeLegibility}
+/* paper grain over everything */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.28;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .12 0 0 0 0 .35 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit;text-decoration-line:underline;text-decoration-color:var(--rani);text-decoration-thickness:.12em;text-underline-offset:.18em}
+a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:3px solid var(--rani);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--news);padding:.6rem 1rem;z-index:60}
+.skip:focus{left:1rem;top:1rem}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
+#folds{position:absolute;inset:0;width:100%;height:100%;z-index:-1;touch-action:pan-y;cursor:crosshair}
+.hero-copy{padding:clamp(1.6rem,6vh,3.5rem) var(--gutter) 0;max-width:80rem;pointer-events:none}
+.hero-copy a{pointer-events:auto}
+.name{font-size:clamp(4rem,12vw,11rem);line-height:.8;font-weight:850;text-transform:none;margin-left:-.04em;color:var(--ink)}
+.name .row{display:block;white-space:nowrap}
+.name .ch{display:inline-block;font-stretch:var(--w,100%);transition:font-stretch .08s linear}
+.name .row + .row{margin-left:.55em}
+.slip-lede{display:inline-block;max-width:35rem;margin-top:1.6rem;background:var(--news);padding:1.1rem 1.35rem 1.2rem;box-shadow:var(--lift);transform:rotate(-.8deg);pointer-events:auto}
+.lede{margin:0;font-size:clamp(1.12rem,1.5vw,1.3rem);line-height:1.45}
+.roles{margin:.55rem 0 0;font-style:italic;font-size:1rem;line-height:1.5}
+.hint{position:absolute;right:var(--gutter);bottom:clamp(1.5rem,5vh,3.5rem);font:500 .95rem/1.2 var(--display);font-stretch:70%;max-width:9rem;text-align:right;opacity:.75}
+.no-gl .hint,.reduced .hint{display:none}
+
+.portrait{position:absolute;top:clamp(1.2rem,5vh,3rem);right:var(--gutter);width:clamp(8.5rem,19vw,15rem);transform:rotate(3.5deg);filter:drop-shadow(0 16px 14px rgba(28,30,90,.28)) drop-shadow(0 1px 0 rgba(28,30,90,.2))}
+.portrait .cut{background:var(--news);padding:.55rem .55rem 2.1rem}
+.portrait img{display:block;width:100%;height:auto;aspect-ratio:480/558;object-fit:cover}
+.portrait figcaption{position:absolute;left:.8rem;bottom:.55rem;font:500 .85rem/1 var(--display);font-stretch:75%}
+.tape{position:absolute;width:4.6rem;height:1.5rem;background:rgba(245,183,0,.72);top:-.65rem;left:50%;transform:translateX(-50%) rotate(-6deg);mix-blend-mode:multiply}
+
+/* ---------- sections ---------- */
+main section{padding:clamp(4rem,11vh,8rem) var(--gutter)}
+.sec-head{font-size:clamp(2.6rem,7vw,5.5rem);font-weight:800;font-stretch:62%;line-height:.9;margin-bottom:2.2rem}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38rem);gap:2rem 4rem;align-items:start;max-width:80rem}
+.about p{margin:0 0 1.1rem}
+.about .sec-head{position:sticky;top:2rem}
+
+/* papers: newsprint slips grouped by year */
+.papers{max-width:80rem}
+.year{display:grid;grid-template-columns:minmax(5.5rem,12rem) minmax(0,1fr);gap:1rem 2.5rem;margin-bottom:2.8rem}
+.year h3{font-size:clamp(3rem,8vw,6.2rem);font-weight:900;font-stretch:50%;line-height:.85;color:transparent;-webkit-text-stroke:1.5px var(--ink);position:sticky;top:1.5rem;align-self:start}
+.slips{display:grid;gap:1.4rem}
+.slip{position:relative;background:var(--news);padding:1.3rem 1.5rem 1.4rem;box-shadow:var(--lift);max-width:46rem;transform:rotate(var(--r,0deg))}
+.slip:nth-child(2n){--r:.5deg;margin-left:clamp(0rem,3vw,2.5rem)}
+.slip:nth-child(2n+1){--r:-.4deg}
+.slip h4{font:700 1.3rem/1.2 var(--display);font-stretch:88%;margin:0 6.5rem .45rem 0}
+.slip h4 a{text-decoration-thickness:.09em}
+.slip .who{margin:0;font-size:1rem;line-height:1.45}
+.slip .who b{font-weight:500;background:linear-gradient(transparent 58%,rgba(245,183,0,.55) 58%)}
+.slip .what{margin:.55rem 0 0;font-size:1rem;font-style:italic;max-width:38rem}
+.stamp{position:absolute;top:1rem;right:1rem;font:800 .82rem/1.05 var(--display);font-stretch:68%;text-align:center;padding:.35rem .5rem;border:2px solid currentColor;border-radius:.35rem;color:var(--peacock);transform:rotate(7deg);mix-blend-mode:multiply;max-width:6rem}
+.stamp.first{color:var(--rani)}
+
+/* things to use: cut paper of different colours and sizes */
+.use{max-width:80rem}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.6rem}
+.piece{position:relative;filter:drop-shadow(0 14px 12px rgba(28,30,90,.22)) drop-shadow(0 1px 0 rgba(28,30,90,.18));transform:rotate(var(--r,0deg))}
+.piece .cut{height:100%;padding:1.5rem 1.5rem 1.7rem;background:var(--bg,var(--news));color:var(--fg,var(--ink))}
+.piece h3{font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:800;font-stretch:72%;line-height:1;margin-bottom:.7rem}
+.piece p{margin:0 0 .9rem;font-size:1.02rem;line-height:1.5}
+.piece .go{font:700 1rem/1.2 var(--display);font-stretch:85%;text-decoration-color:currentColor}
+.piece .go + .go{margin-left:1.1rem}
+.p-parler{grid-column:span 4;--bg:var(--rani);--fg:var(--news);--r:-.6deg}
+.p-ivr{grid-column:span 2;--bg:var(--peacock);--fg:var(--news);--r:1.2deg}
+.p-rasa{grid-column:span 2;--bg:var(--ink);--fg:var(--news);--r:.8deg}
+.p-flow{grid-column:span 2;--r:-1deg}
+.p-astra{grid-column:span 2;--bg:#fff;--r:.4deg}
+.p-parler .cut{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.5rem;align-items:end}
+.piece .big-n{font:900 clamp(3.8rem,8vw,6.5rem)/.8 var(--display);font-stretch:55%;text-align:right}
+.piece .big-n small{display:block;font:500 .95rem/1.2 var(--body);font-style:italic;margin-top:.5rem}
+
+/* hiring: a folded haldi sheet */
+.hiring{padding-top:0 !important}
+.sheet{position:relative;max-width:62rem;background:var(--haldi);padding:clamp(2rem,5vw,3.5rem);box-shadow:var(--lift);
+  clip-path:polygon(0 0,calc(100% - 3.2rem) 0,100% 3.2rem,100% 100%,0 100%)}
+.sheet::after{content:"";position:absolute;top:0;right:0;width:3.2rem;height:3.2rem;background:linear-gradient(225deg,transparent 50%,#d99f00 50%,#f8cf4a 100%);box-shadow:-3px 3px 6px rgba(28,30,90,.18)}
+.sheet h2{font-size:clamp(2rem,5vw,3.8rem);font-weight:850;font-stretch:66%;line-height:.95;max-width:40rem}
+.sheet p{max-width:36rem;margin:1rem 0 1.6rem}
+.btn{display:inline-block;font:750 1.1rem/1 var(--display);font-stretch:85%;background:var(--ink);color:var(--news);text-decoration:none;padding:1rem 1.4rem;box-shadow:4px 4px 0 var(--rani);transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--rani)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--rani)}
+
+footer{padding:clamp(3rem,8vh,5rem) var(--gutter) clamp(3rem,8vh,5rem);border-top:2px dashed rgba(28,30,90,.35);margin:0 var(--gutter);padding-left:0;padding-right:0}
+footer h2{font-size:clamp(2.2rem,6vw,4.5rem);font-weight:850;font-stretch:60%;line-height:.9}
+footer .mail{display:inline-block;margin:.8rem 0 1.8rem;font:700 clamp(1.2rem,3vw,1.9rem)/1.2 var(--display);font-stretch:90%;word-break:break-all}
+.tags{display:flex;flex-wrap:wrap;gap:.8rem;list-style:none;margin:0;padding:0}
+.tags a{display:inline-block;background:var(--news);text-decoration:none;font:600 1rem/1 var(--display);font-stretch:85%;padding:.75rem 1rem .75rem 1.6rem;position:relative;box-shadow:var(--lift);
+  clip-path:polygon(.7rem 0,100% 0,100% 100%,.7rem 100%,0 50%)}
+.tags a::before{content:"";position:absolute;left:.8rem;top:50%;width:.38rem;height:.38rem;margin-top:-.19rem;border-radius:50%;background:var(--paper);box-shadow:inset 0 1px 1px rgba(28,30,90,.4)}
+.tags a:hover{background:var(--haldi)}
+.small{font-size:.9rem;margin-top:2.2rem;opacity:.8}
+
+@media (max-width:860px){
+  .about{grid-template-columns:1fr}
+  .about .sec-head{position:static;margin-bottom:.5rem}
+  .year{grid-template-columns:1fr;gap:.4rem}
+  .year h3{position:static}
+  .board{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem}
+  .p-parler{grid-column:span 2}
+  .p-ivr,.p-rasa,.p-flow,.p-astra{grid-column:span 2}
+  .p-parler .cut{grid-template-columns:1fr}
+  .piece .big-n{text-align:left}
+  .hint{display:none}
+  .portrait{top:auto;bottom:clamp(1.2rem,4vh,2.5rem);transform:rotate(-4deg);width:clamp(7.5rem,30vw,11rem)}
+}
+@media (max-width:560px){
+  body{font-size:1.06rem}
+  .slip{padding:1.1rem 1.1rem 1.2rem}
+  .slip h4{margin-right:0;margin-top:2.1rem;font-size:1.18rem}
+  .stamp{left:1.1rem;right:auto;top:.8rem;transform:rotate(-3deg);max-width:none}
+  .slip:nth-child(2n){margin-left:0}
+  .name .row + .row{margin-left:.3em}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.name .ch{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="hero" id="top">
+  <canvas id="folds" aria-hidden="true"></canvas>
+
+  <figure class="portrait">
+    <span class="tape" aria-hidden="true"></span>
+    <div class="cut" data-cut="5">
+      <img src="assets/papercraft/portrait.webp" width="480" height="558" alt="Ashwin, looking out over a lake">
+    </div>
+  </figure>
+
+  <div class="hero-copy">
+    <h1 class="name" aria-label="Ashwin Sankar">
+      <span class="row" aria-hidden="true">Ashwin</span>
+      <span class="row" aria-hidden="true">Sankar</span>
+    </h1>
+    <div class="slip-lede">
+    <p class="lede">I build and evaluate speech models for Indian languages: text-to-speech, speech recognition, and the datasets underneath them.</p>
+    <p class="roles">MS by Research at IIT Madras. At AI4Bharat with Prof. Mitesh Khapra since 2022. Speech at Bodhan AI.</p>
+    </div>
+  </div>
+  <p class="hint" aria-hidden="true">Move across the folds to raise its voice</p>
+</header>
+
+<main id="content">
+  <section class="about" aria-labelledby="about-h">
+    <h2 class="sec-head" id="about-h">What I work on</h2>
+    <div>
+      <p>India is often called a voice-first nation: many people would rather speak to their phone than type, in one of 22 scheduled languages and many more besides. I work on making that possible: collecting and cleaning speech data, training expressive and controllable TTS, and building the speech recognition and translation that sit beside it.</p>
+      <p>Lately I care most about evaluation. Mean opinion scores hide too much, so we ran more than 120,000 pairwise comparisons across 10 Indic languages to find out what listeners actually prefer, and why.</p>
+      <p>I also spend a good share of my time on training efficiency: getting more useful work out of every GPU hour. At <a href="https://github.com/Bodhan-AI">Bodhan AI</a> those pieces come together in open-weight ASR and TTS models built for India's classrooms.</p>
+    </div>
+  </section>
+
+  <section class="papers" aria-labelledby="papers-h">
+    <h2 class="sec-head" id="papers-h">Papers</h2>
+
+    <div class="year">
+      <h3>2026</h3>
+      <div class="slips">
+        <article class="slip">
+          <span class="stamp">Inter&shy;speech 2026</span>
+          <h4><a href="https://arxiv.org/abs/2604.21481">Preferences of a Voice-First Nation: Large-Scale Pairwise Evaluation and Preference Analysis for TTS in Indian Languages</a></h4>
+          <p class="who">S. Anand, <b>A. Sankar</b>, I. Sethi, A. Pareek, K. Rajput, G. Yadav, N. Narasimhan, A. Pandya, D. Halder, M. S. U. R. Khan, P. S. V, S. Banga, M. M. Khapra</p>
+          <p class="what">Over 120,000 head-to-head judgements of seven TTS systems in 10 languages, scored on six perceptual dimensions from intelligibility to hallucinations.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="year">
+      <h3>2025</h3>
+      <div class="slips">
+        <article class="slip">
+          <span class="stamp first">Inter&shy;speech 2025</span>
+          <h4><a href="https://arxiv.org/abs/2505.18609">RASMALAI: Resources for Adaptive Speech Modeling in Indian Languages with Accents and Intonations</a></h4>
+          <p class="who"><b>A. Sankar</b>, Y. Lacombe, S. Thomas, P. S. Varadhan, S. Gandhi, M. M. Khapra</p>
+          <p class="what">A speech corpus with rich text descriptions for 23 Indian languages and English, and Indic Parler-TTS: describe the voice you want in words.</p>
+        </article>
+        <article class="slip">
+          <span class="stamp first">Preprint</span>
+          <h4><a href="https://arxiv.org/abs/2411.04699">Towards Building Large Scale Datasets and State-of-the-Art Automatic Speech Translation Systems for 14 Indian Languages</a></h4>
+          <p class="who"><b>A. Sankar</b>, S. Jain, N. Narasimhan, D. Choudhary, D. Suman, M. S. U. R. Khan, A. Kunchukuttan, M. M. Khapra, R. Dabre</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="year">
+      <h3>2024</h3>
+      <div class="slips">
+        <article class="slip">
+          <span class="stamp first">NeurIPS 2024 Datasets</span>
+          <h4><a href="https://arxiv.org/abs/2409.05356">IndicVoices-R: Unlocking a Massive Multilingual Multi-speaker Speech Corpus for Scaling Indian TTS</a></h4>
+          <p class="who"><b>A. Sankar</b>, S. Anand, P. S. Varadhan, S. Thomas, M. Singal, S. Kumar, D. Mehendale, A. Krishana, G. Raju, M. Khapra</p>
+          <p class="what">1,704 hours from 10,496 speakers across all 22 scheduled languages, cleaned up from ASR data until it was good enough to train TTS on.</p>
+        </article>
+        <article class="slip">
+          <span class="stamp first">Inter&shy;speech 2024</span>
+          <h4><a href="https://arxiv.org/abs/2407.14056">Rasa: Building Expressive Speech Synthesis Systems for Indian Languages in Low-resource Settings</a></h4>
+          <p class="who">P. S. Varadhan, <b>A. Sankar</b>, G. Raju, M. M. Khapra</p>
+          <p class="what">A fair expressive voice from one hour of neutral speech and 30 minutes per emotion, if the data is syllabically balanced.</p>
+        </article>
+        <article class="slip">
+          <span class="stamp">Inter&shy;speech 2024</span>
+          <h4><a href="https://arxiv.org/abs/2407.13435">Enhancing Out-of-Vocabulary Performance of Indian TTS Systems for Practical Applications through Low-Effort Data Strategies</a></h4>
+          <p class="who">S. Anand, P. S. Varadhan, <b>A. Sankar</b>, G. Raju, M. M. Khapra</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="year">
+      <h3>2022</h3>
+      <div class="slips">
+        <article class="slip">
+          <span class="stamp first">ADC 2022</span>
+          <h4><a href="https://doi.org/10.1007/978-3-031-15512-3_17">Comparative Study of Transformer Models</a></h4>
+          <p class="who"><b>A. Sankar</b>, R. Dhanalakshmi</p>
+        </article>
+      </div>
+    </div>
+    <p class="small">Pink stamps mark papers where I'm first or joint first author. Full list on <a href="https://scholar.google.com/citations?user=aSS-6e8AAAAJ">Google Scholar</a>.</p>
+  </section>
+
+  <section class="use" aria-labelledby="use-h">
+    <h2 class="sec-head" id="use-h">Things you can use</h2>
+    <div class="board">
+      <div class="piece p-parler"><div class="cut" data-cut="3">
+        <div>
+          <h3>Indic Parler-TTS</h3>
+          <p>Type a sentence, then type how it should sound: who is speaking, how fast, how expressive, how clean the recording. It speaks 20 Indic languages and English.</p>
+          <a class="go" href="https://huggingface.co/ai4bharat/indic-parler-tts">Model card</a><a class="go" href="https://huggingface.co/spaces/ai4bharat/indic-parler-tts">Try the demo</a>
+        </div>
+        <p class="big-n" aria-hidden="true">21<small>languages, one prompt</small></p>
+      </div></div>
+
+      <div class="piece p-ivr"><div class="cut" data-cut="3">
+        <h3>IndicVoices-R</h3>
+        <p>The largest multi-speaker TTS corpus for Indian languages. Data and code are open.</p>
+        <a class="go" href="https://github.com/AI4Bharat/IndicVoices-R">Get the data</a>
+      </div></div>
+
+      <div class="piece p-rasa"><div class="cut" data-cut="3">
+        <h3>Rasa</h3>
+        <p>Studio-recorded expressive speech, with emotions, for Indian languages.</p>
+        <a class="go" href="https://ai4bharat.iitm.ac.in/rasa/v1/">Listen to Rasa</a>
+      </div></div>
+
+      <div class="piece p-flow"><div class="cut" data-cut="3">
+        <h3>ot-flow-matching-tts</h3>
+        <p>A flow-matching diffusion transformer for speech synthesis and speech editing.</p>
+        <a class="go" href="https://github.com/AshwinSankar17/ot-flow-matching-tts">Read the code</a>
+      </div></div>
+
+      <div class="piece p-astra"><div class="cut" data-cut="3">
+        <h3>astravani</h3>
+        <p>A small toolkit that takes the boilerplate out of preparing TTS data.</p>
+        <a class="go" href="https://github.com/AshwinSankar17/astravani">Read the code</a>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="hiring" aria-labelledby="hire-h">
+    <div class="sheet">
+      <h2 id="hire-h">The Speech team at Bodhan AI is hiring engineers and product people</h2>
+      <p>The quickest way to get our attention is a pull request. Pick something in the Bodhan AI Cookbook you can improve and send it.</p>
+      <a class="btn" href="https://github.com/Bodhan-AI/Bodhan-AI-Cookbook">Open the cookbook</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h2>Write to me</h2>
+  <a class="mail" href="mailto:ashwins1211@gmail.com">ashwins1211@gmail.com</a>
+  <ul class="tags">
+    <li><a href="https://github.com/AshwinSankar17">GitHub</a></li>
+    <li><a href="https://huggingface.co/AshwinSankar">Hugging Face</a></li>
+    <li><a href="https://scholar.google.com/citations?user=aSS-6e8AAAAJ">Google Scholar</a></li>
+    <li><a href="https://www.linkedin.com/in/ashwin-s2000">LinkedIn</a></li>
+    <li><a href="https://x.com/_iunravel">X</a></li>
+  </ul>
+</footer>
+
+<script>
+/* Split the name into letters so each one can stretch with the paper. */
+document.querySelectorAll('.name .row').forEach(function(row){
+  row.innerHTML = row.textContent.split('').map(function(c){return '<span class="ch">'+c+'</span>'}).join('');
+});
+
+/* Scissor-cut edges: clip each .cut to a slightly ragged polygon. */
+(function(){
+  var seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function cut(el){
+    var j = +el.dataset.cut || 4, w = el.offsetWidth, h = el.offsetHeight, pts = [], step = 22;
+    if (!w || !h) return;
+    function edge(x0,y0,x1,y1,nx,ny){
+      var len = Math.hypot(x1-x0,y1-y0), n = Math.max(2, Math.round(len/step));
+      for (var i=0;i<n;i++){
+        var t=i/n, d=rnd()*j;
+        pts.push((x0+(x1-x0)*t+nx*d).toFixed(1)+'px '+(y0+(y1-y0)*t+ny*d).toFixed(1)+'px');
+      }
+    }
+    edge(0,0,w,0,0,1); edge(w,0,w,h,-1,0); edge(w,h,0,h,0,-1); edge(0,h,0,0,1,0);
+    el.style.clipPath = 'polygon('+pts.join(',')+')';
+  }
+  var els = document.querySelectorAll('[data-cut]');
+  function all(){ seed = 7; els.forEach(cut); }
+  if ('ResizeObserver' in window){ var ro = new ResizeObserver(all); els.forEach(function(e){ro.observe(e)}); }
+  window.addEventListener('load', all); all();
+})();
+</script>
+
+<script type="module">
+import * as THREE from './assets/papercraft/three.module.min.js';
+
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) root.classList.add('reduced');
+const hero = document.querySelector('.hero');
+const canvas = document.getElementById('folds');
+const letters = [...document.querySelectorAll('.name .ch')];
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+} catch (e) {
+  root.classList.add('no-gl');
+}
+
+if (renderer) {
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  const target = new THREE.Vector3(0, 0.35, 0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xaab2c8, 1.55));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.3);
+  sun.position.set(-3.5, 7, 5.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 25 });
+  sun.shadow.radius = 5;
+  sun.shadow.bias = -0.0006;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xfff6ee, 0.75);
+  fill.position.set(4, 2, 8);
+  scene.add(fill);
+
+  const floorY = -1.35;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: 0x1c1e5a, opacity: 0.2 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = floorY;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Four strips of pleated paper, one behind the other, each "speaking" with its own phase.
+  const HALF = small ? 5.6 : 7.2, N = small ? 130 : 210, PLEAT = 0.085;
+  const layers = [
+    { color: 0x007c83, z: -1.5, amp: 0.8, phase: 2.1, speed: 0.9 },
+    { color: 0xf5b700, z: -0.55, amp: 0.95, phase: 4.4, speed: 1.05 },
+    { color: 0xe4007c, z: 0.35, amp: 1.05, phase: 0.7, speed: 1.2 },
+    { color: 0xfaf8f2, z: 1.25, amp: 0.85, phase: 6.0, speed: 1.0 },
+  ].map((L) => {
+    const pos = new Float32Array((N + 1) * 2 * 3);
+    const idx = [];
+    for (let i = 0; i < N; i++) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      idx.push(a, b, c, b, d, c);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    const mat = new THREE.MeshStandardMaterial({ color: L.color, roughness: 0.92, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    return { ...L, geo, pos };
+  });
+
+  // A speech-like envelope: syllables that rise and fall, words separated by pauses.
+  function envelope(u) {
+    const s = Math.sin(u * 1.3) + 0.38 * Math.sin(u * 3.1 + 1.7) + 0.3 * Math.sin(u * 0.47 + 0.4);
+    const e = Math.max(0, s) / 1.68;
+    return Math.pow(e, 1.35) * (0.78 + 0.22 * Math.sin(u * 11.0));
+  }
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  let px = 0, pStrength = 0, pTarget = 0;
+  function heightAt(L, x, t) {
+    const w = smooth(HALF, HALF - 1.8, Math.abs(x));
+    const u = x * 0.95 - t * L.speed + L.phase;
+    const bump = 0.75 * Math.exp(-(((x - px) / 0.85) ** 2)) * pStrength;
+    return 0.05 + w * (L.amp * envelope(u) + bump);
+  }
+
+  function update(t) {
+    for (const L of layers) {
+      const p = L.pos;
+      for (let i = 0; i <= N; i++) {
+        const x = -HALF + (2 * HALF * i) / N;
+        const h = Math.min(heightAt(L, x, t), 1.3);
+        const z = L.z + (i % 2 ? PLEAT : -PLEAT);
+        const k = i * 6;
+        p[k] = x; p[k + 1] = h; p[k + 2] = z;
+        p[k + 3] = x; p[k + 4] = -h; p[k + 5] = z;
+      }
+      L.geo.attributes.position.needsUpdate = true;
+      L.geo.computeBoundingSphere();
+    }
+  }
+
+  // Map a screen x to world x at the front strip, for the pointer and for the letters.
+  const tmp = new THREE.Vector3();
+  function screenToWorldX(clientX) {
+    const r = canvas.getBoundingClientRect();
+    const ndc = ((clientX - r.left) / r.width) * 2 - 1;
+    tmp.set(ndc, 0, 0.5).unproject(camera).sub(camera.position).normalize();
+    const s = (layers[2].z - camera.position.z) / tmp.z;
+    return camera.position.x + tmp.x * s;
+  }
+
+  let letterX = [];
+  function measureLetters() {
+    letterX = letters.map((el) => { const r = el.getBoundingClientRect(); return screenToWorldX(r.left + r.width / 2); });
+  }
+  function stretchLetters(t) {
+    const L = layers[2];
+    letters.forEach((el, i) => {
+      const h = heightAt(L, letterX[i] ?? 0, t);
+      el.style.setProperty('--w', (62 + Math.min(1, h / 1.1) * 78).toFixed(1) + '%');
+    });
+  }
+
+  function resize() {
+    const w = hero.clientWidth, h = hero.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // keep most of the strip in frame on narrow screens
+    const dist = camera.aspect < 0.8 ? 15.5 : camera.aspect < 1.2 ? 12.5 : 10;
+    camera.position.set(0.6, 2.4 + (camera.aspect < 0.8 ? 1.2 : 0), dist);
+    camera.lookAt(target);
+    // slide the picture down so the paper sits under the words, not behind them
+    const shift = (camera.aspect < 0.8 ? 0.2 : camera.aspect < 1.2 ? 0.17 : 0.15) * h;
+    camera.setViewOffset(w, h, 0, -shift, w, h);
+    camera.updateProjectionMatrix();
+    measureLetters();
+  }
+  addEventListener('resize', resize);
+  resize();
+  if (document.fonts) document.fonts.ready.then(measureLetters);
+
+  function setPointer(e) { px = screenToWorldX(e.clientX); pTarget = 1; }
+  hero.addEventListener('pointermove', setPointer);
+  hero.addEventListener('pointerdown', setPointer);
+  hero.addEventListener('pointerleave', () => { pTarget = 0; });
+  hero.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') pTarget = 0; });
+
+  if (reduce) {
+    update(2.6);
+    renderer.render(scene, camera);
+    stretchLetters(2.6);
+  } else {
+    let visible = true, last = performance.now(), t = 0;
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(hero);
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!visible || document.hidden) return;
+      t += dt;
+      pStrength += (pTarget - pStrength) * Math.min(1, dt * 5);
+      update(t);
+      renderer.render(scene, camera);
+      stretchLetters(t);
+    }
+    requestAnimationFrame(frame);
+  }
+}
+</script>
+</body>
+</html>

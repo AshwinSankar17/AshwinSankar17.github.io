@@ -1,7 +1,7 @@
 ---
 layout: about
 title: about
-permalink: /
+permalink: /classic/
 subtitle: AI Resident @ <a href='https://ai4bharat.iitm.ac.in/'>AI4Bharat, IIT Madras</a>.
 
 profile:
