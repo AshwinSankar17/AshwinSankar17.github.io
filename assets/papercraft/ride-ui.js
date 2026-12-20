@@ -52,7 +52,7 @@
     started = true; moving = true;   // until the first arrival
     root.classList.add('ride');
     hideAll();
-    cur = indexOfHash(); mark(cur);
+    cur = location.hash ? indexOfHash() : window.__ride.k; mark(cur);   // a #section link, else where the scene starts (?stop=)
     window.__ride.go(cur, { instant: true });
   }
   addEventListener('ride:ready', start);
