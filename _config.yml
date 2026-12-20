@@ -246,6 +246,11 @@ defaults:
       path: "assets"
     values:
       sitemap: false
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: paper-post
 
 sass:
   style: compressed

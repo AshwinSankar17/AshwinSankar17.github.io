@@ -20,7 +20,9 @@ GROUND     dry earth with watercolour washes, paddy fields (torn, rowed), a late
 LAYOUT     the railway is the leading line, left to right with two bends; village and temple up-screen, waveform hills
            behind them, paddy and palms on both sides, a level crossing where the road meets the line, a halt with
            its yellow board at the start
-MOTION     scroll drives the train (critically damped, ~0.3 s). Pieces lie flat on the print and rise on their creases
+MOTION     a scroll, swipe or key sends the train to the next station: it pulls away, cruises and brakes on a
+           trapezoid speed profile (~2-3 s), the camera follows half a second behind, the station board nods on
+           arrival and the stop's paper sheet slides up. Pieces lie flat on the print and rise on their creases
            (8-15 % overshoot, quiver, still by ~1 s), nearest first, as the ride brings them into the right third of
            the frame; the first frame rises once at load. Wheels are paper discs on brads, turning with the distance.
 LIFE       cattle egrets crossing, cloud shadows, butterflies at the marigolds
@@ -53,7 +55,9 @@ const C = {
 // ---- the line: the railway is the leading line, two bends in every frame -------------------------------------------
 const trackZ = (x) => 1.2 + Math.sin(x * 0.055 + 0.6) * 2.6 + Math.sin(x * 0.13 + 1.9) * 1.1;
 const trackSlope = (x) => (trackZ(x + 0.05) - trackZ(x - 0.05)) / 0.1;
-const RIDE = { x0: 2, x1: 98 };              // where the locomotive's nose travels between top and bottom of the ride
+const STOPS = [2, 26, 60, 84, 106, 128];      // the stations (x of each board): Chennai, Papers, Models and data, Bodhan AI, Blog, Write to me
+const STOP_NOSE = (k) => STOPS[k] + 4;        // the locomotive halts with its cab beside the board
+const RIDE = { x0: STOPS[0] };
 const ROAD = P2.pathLine([[44, 34], [47, 16], [46, 6], [49, -4], [55, -16], [57, -40]]);   // the laterite road, up-screen across the line
 const H = createHarness({
   ground: C.ground, bounds: { x0: -70, x1: 170, z0: -64, z1: 40 },
@@ -65,6 +69,7 @@ const H = createHarness({
 });
 const { flags } = H;
 const reveal = [];                         // pieces that rise as the ride brings them into view
+const boards = [];                         // the station boards: they nod when the train arrives
 const add = (h) => { reveal.push(h); return h; };
 // the camera travels, so pieces face the TRAVELLING camera (it looks ~6 deg off the -z axis), not the opening one:
 // a card within +-14 deg of facing it, a slotted cross ~30 deg off (structures.md section 3: never edge-on)
@@ -76,7 +81,7 @@ const D = P2.draw2;
 const FIELDS = [   // paddy: x, z, w, d, angle
   [-14, -10, 16, 9, 0.1], [10, 12, 18, 8, -0.08], [26, -15, 14, 7, 0.06], [66, 12, 20, 9, 0.12], [80, -12, 16, 8, -0.1], [104, 11, 18, 8, 0.05], [118, -11, 14, 8, 0.15], [-30, 10, 14, 9, -0.05],
 ];
-const VILLAGE = [[20, -9], [27, -7.2], [33, -10.5], [88, -8.5], [94, -6.8]];
+const VILLAGE = [[18, -9], [25, -7.6], [32, -10.5], [89, -8.5], [95, -6.8]];
 const trackPts = []; for (let x = -70; x <= 170; x += 0.5) trackPts.push([x, trackZ(x)]);
 H.printGround(({ g, ppu, X, Z, rnd, washes, torn, bandOf, line, drifts }) => {
   washes([C.groundB, C.washG, C.ground, '#dccfae', C.groundB]);
@@ -262,17 +267,52 @@ const cart = () => P2.drawnPiece((g, ink) => {
   g.fillStyle = ink('#5a3a22'); D.ell(g, -0.2, 0.55, 0.55, 0.55);
   g.fillStyle = ink('#d8b47a', 'print'); D.ell(g, -0.2, 0.55, 0.1, 0.1); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI; D.poly(g, [[-0.2 + Math.cos(a) * 0.45, 0.55 + Math.sin(a) * 0.45], [-0.2 + Math.cos(a) * 0.5, 0.55 + Math.sin(a) * 0.5], [-0.2 - Math.cos(a) * 0.5, 0.55 - Math.sin(a) * 0.5], [-0.2 - Math.cos(a) * 0.45, 0.55 - Math.sin(a) * 0.45]]); }
 }, { w: 3.6, h: 1.75, name: 'cart' });
-// the station board: yellow, black lettering in Tamil, Hindi and English, on two legs
-const stationBoard = () => {
+// a station board: yellow, black lettering on two legs (Chennai in Tamil, Hindi and English; the other stops are
+// the site's sections, with a small second line)
+const stationBoard = ({ name, sub = null, scripts = null }) => {
   const pts = P2.fromDrawing((g) => { D.rect(g, -1.85, 0, 0.16, 2.0); D.rect(g, 1.69, 0, 0.16, 2.0); D.rect(g, -2.1, 1.55, 4.2, 1.6, 0.06); }, { w: 4.4, h: 3.3, name: 'board' });
   return [pts, (P) => {
     P.fill(C.iron);
     P.layer(P2.shape.rect(4.2, 1.6).map(([x, y]) => [x, y + 1.55]), C.board, { lip: 0.8, shadow: 0.8 });
     P.layer(P2.shape.rect(3.95, 1.36).map(([x, y]) => [x, y + 1.67]), P2.shade(C.board, 0.06), { lip: 0.3, shadow: 0.3 });
-    P.text('சென்னை', -0.95, 2.72, { size: 0.36, font: SCRIPT_STACK, weight: 700, color: '#1f1610' });
-    P.text('चेन्नई', 0.95, 2.72, { size: 0.36, font: SCRIPT_STACK, weight: 700, color: '#1f1610' });
-    P.text('CHENNAI', 0, 2.12, { size: 0.5, font: "'Spectral', Georgia, serif", weight: 700, color: '#1f1610' });
+    const ink = '#1f1610', serif = "'Spectral', Georgia, serif";
+    if (scripts) {
+      P.text(scripts[0], -0.95, 2.72, { size: 0.36, font: SCRIPT_STACK, weight: 700, color: ink });
+      P.text(scripts[1], 0.95, 2.72, { size: 0.36, font: SCRIPT_STACK, weight: 700, color: ink });
+      P.text(name, 0, 2.12, { size: 0.5, font: serif, weight: 700, color: ink, maxWidth: 3.7 });
+    } else {
+      P.text(name, 0, 2.5, { size: 0.52, font: serif, weight: 700, color: ink, maxWidth: 3.7 });
+      if (sub) P.text(sub, 0, 1.98, { size: 0.26, font: serif, weight: 600, italic: true, color: ink, maxWidth: 3.6 });
+    }
   }];
+};
+const BOARDS = [
+  { name: 'CHENNAI', scripts: ['சென்னை', 'चेन्नई'] }, { name: 'PAPERS', sub: '2022 to 2026' }, { name: 'MODELS AND DATA', sub: 'open weights' },
+  { name: 'BODHAN AI', sub: 'speech team' }, { name: 'BLOG', sub: 'notes' }, { name: 'WRITE TO ME', sub: 'terminus' },
+];
+// red pillar post box, the kind on every Indian street corner
+const postBox = () => P2.drawnPiece((g, ink) => {
+  g.fillStyle = ink('#b8322a'); D.rect(g, -0.42, 0.12, 0.84, 1.5, 0.08); D.ell(g, 0, 1.62, 0.46, 0.3);
+  g.fillStyle = ink('#3a2a22'); D.rect(g, -0.5, 0, 1.0, 0.18, 0.04); D.rect(g, -0.3, 1.25, 0.6, 0.08, 0.03);
+  g.fillStyle = ink('#f3d36a', 'print'); D.rect(g, -0.22, 0.6, 0.44, 0.3, 0.04);
+  g.fillStyle = ink('#8f2520', 'print'); D.rect(g, -0.42, 1.45, 0.84, 0.06);
+}, { w: 1.1, h: 2.0, name: 'postbox' });
+// buffer stop at the end of the line: a striped beam on two posts
+const bufferStop = () => P2.drawnPiece((g, ink) => {
+  g.fillStyle = ink(C.iron); D.rect(g, -1.0, 0, 0.22, 1.0); D.rect(g, 0.78, 0, 0.22, 1.0);
+  g.fillStyle = ink('#c8452d'); D.rect(g, -1.3, 0.8, 2.6, 0.42, 0.06);
+  g.fillStyle = ink(C.cream, 'print'); for (let k = 0; k < 4; k++) D.poly(g, [[-1.15 + k * 0.62, 0.8], [-0.85 + k * 0.62, 0.8], [-0.6 + k * 0.62, 1.22], [-0.9 + k * 0.62, 1.22]]);
+}, { w: 2.8, h: 1.4, name: 'buffer' });
+// tea stall with the day's papers: a box fold with a striped awning card
+const teaStall = (x, z) => {
+  const front = (P) => { const { box } = P; P.gradient('#5e8fa3', '#4a7486', 0.6); P.felt(0.5); P.layer(P2.shape.rect(box.w + 0.2, 0.9), '#8b6a47', { lip: 0.7 });
+    P.layer((g) => { for (let k = 0; k < 4; k++) { g.beginPath(); g.roundRect ? g.roundRect(-1 + k * 0.55, 0.92, 0.26, 0.36, 0.05) : g.rect(-1 + k * 0.55, 0.92, 0.26, 0.36); g.fill(); } }, '#efe0bc', { lip: 0.5, shadow: 0.7 });   // tea glasses
+    P.layer(P2.shape.rect(1.6, 0.55).map(([a, b]) => [a + 0.2, b + 1.45]), '#f1e6cf', { lip: 0.6 }); P.draw((g) => { g.fillStyle = 'rgba(60,40,30,.55)'; for (let k = 0; k < 4; k++) g.fillRect(-0.45, 1.55 + k * 0.1, 1.3, 0.04); });   // newspapers
+    P.innerShade('#1f2f38', { alpha: 0.3, blurPx: 8 }); };
+  const gable = (P) => { P.gradient('#5e8fa3', '#3f6676', 0.6); P.felt(0.5); P.innerShade('#1f2f38', { alpha: 0.3, blurPx: 8 }); };
+  const roof = (P) => { P.fill('#efe0bc'); P.marks('stripe', { color: '#c8452d', alpha: 0.85, size: 0.16 }); P.innerShade('#4a2a1a', { alpha: 0.25, blurPx: 6 }); };
+  const node = boxFold({ w: 3.0, d: 2.2, wallH: 2.3, roofH: 0.6, overhang: 0.35, paper: H.paper, seed: 610, paints: { front, gable, roof }, print: H.cardOpts(x, z) });
+  return add(H.popup(null, null, { node, height: 2.9, x, z, yaw: -0.05 }));
 };
 // tiled village house: lime-washed walls over a red-oxide band, a teal door, green shutters, terracotta tiles
 const house = (x, z, seed, { w = 4.6, d = 3.4, wallH = 2.6, roofH = 1.8, wallCol = C.wall } = {}) => {
@@ -397,7 +437,7 @@ if (flags.TEST) {
   popup(...palm(11, 7.5), { x: -6, z: -4.5, cross: true, sway: 0.5 });
   popup(...neem(21, 6.8), { x: 11, z: -5.5, cross: true, sway: 0.4 });
   marigoldBush(8, 2.5);
-  popup(...stationBoard(), { x: -4.5, z: 3.0, yaw: 0.1 });
+  popup(...stationBoard(BOARDS[0]), { x: -4.5, z: 3.0, yaw: 0.1 });
   popup(...cow(5, 1.0), { x: 13, z: 1.5, yaw: -0.25 });
   house(-12, -7, 71);
 } else buildWorld();
@@ -406,11 +446,18 @@ function buildWorld() {
   rnd = P2.rng(202);
   // waveform hills behind everything, a continuous chain of spoken words
   for (let k = 0, x = -40; x < 160; k++, x += between(13, 17)) voiceHills(x, -17.5 - (k % 2) * 2.5 + between(-0.8, 0.8), { w: between(14, 18), h: between(7.5, 10), seed: 30 + k, col: P2.mix(C.hill, '#d4a066', (k % 3) / 3) });
-  // the halt: board, platform face, a bench of cows' patience
-  popup(...stationBoard(), { x: RIDE.x0 + 1, z: trackZ(RIDE.x0 + 1) - 3.6, yaw: 0.05, res: 1.2 });
-  { const pts = P2.roughen(P2.shape.rect(14, 0.9), rnd, { amp: 0.004 }); popup(pts, (P) => { P.gradient('#d9c9a8', '#bfae8c', 0.5); P.felt(0.5); P.marks('brick', { color: '#8f7a5a', alpha: 0.5, size: 0.06 }); P.layer(P2.shape.rect(14.2, 0.18).map(([a, b]) => [a, b + 0.72]), C.board, { lip: 0.6 }); P.innerShade('#4a3520', { alpha: 0.3, blurPx: 8 }); }, { x: RIDE.x0 - 1, z: trackZ(RIDE.x0) - 2.3, yaw: 0 }); }
-  popup(...signal(), { x: RIDE.x0 + 11, z: trackZ(RIDE.x0 + 11) - 2.6, yaw: 0.1 });
-  popup(...signal(), { x: 72, z: trackZ(72) - 2.6, yaw: 0.1 });
+  // the stations: a platform face, the board, a signal; each with its own landmark
+  const platformFace = (x) => { const pts = P2.roughen(P2.shape.rect(12, 0.9), rnd, { amp: 0.004 }); return popup(pts, (P) => { P.gradient('#d9c9a8', '#bfae8c', 0.5); P.felt(0.5); P.marks('brick', { color: '#8f7a5a', alpha: 0.5, size: 0.06 }); P.layer(P2.shape.rect(12.2, 0.18).map(([a, b]) => [a, b + 0.72]), C.board, { lip: 0.6 }); P.innerShade('#4a3520', { alpha: 0.3, blurPx: 8 }); }, { x, z: trackZ(x) - 2.3, yaw: -Math.atan(trackSlope(x)) }); };
+  STOPS.forEach((sx, k) => {
+    platformFace(sx - 1);
+    boards[k] = popup(...stationBoard(BOARDS[k]), { x: sx + 1, z: trackZ(sx + 1) - 3.6, yaw: CAM_YAW * 0.5 - Math.atan(trackSlope(sx + 1)) * 0.6, res: 1.2 });
+    if (k % 2 === 0 && k < STOPS.length - 1) popup(...signal(), { x: sx + 11, z: trackZ(sx + 11) - 2.6, yaw: CAM_YAW });
+  });
+  house(79, -7.6, 97, { w: 6.2, d: 3.6, wallH: 2.9, roofH: 1.7, wallCol: '#e3c47e' });   // the village school by the Bodhan AI stop
+  popup(...neem(64, 7.2), { x: 73.5, z: -6.5, cross: true, sway: 0.35 });
+  teaStall(104.5, trackZ(104.5) - 6);
+  popup(...postBox(), { x: 125.5, z: trackZ(125.5) - 3.3, yaw: CAM_YAW });
+  popup(...bufferStop(), { x: 135.5, z: trackZ(135.5) + 0.2, yaw: CAM_YAW - Math.atan(trackSlope(135.5)) });
   // the village up-screen, its life at the doors
   VILLAGE.forEach(([x, z], i) => house(x, z, 70 + i * 3, { w: between(4, 5.2), wallH: between(2.3, 2.8), roofH: between(1.5, 2), wallCol: i % 2 ? C.wall : C.wallB }));
   gopuram(58, -10.5, 1.1);
@@ -418,7 +465,8 @@ function buildWorld() {
   { const xc = 47.2; popup(...gate(false), { x: xc - 2.6, z: trackZ(xc) + 2.4, yaw: 0.2 }); popup(...gate(true), { x: xc + 4.6, z: trackZ(xc) - 2.6, yaw: 0.1 }); popup(...cart(), { x: xc - 1.5, z: trackZ(xc) + 6.5, yaw: 0.3 }); }
   // groves, trees, fields' edges: groups of different pieces, ~3 identical in view
   const keep = (x, z, m = 0) => Math.abs(z - trackZ(x)) > 3.4 + m && VILLAGE.every(([vx, vz]) => Math.hypot(x - vx, z - vz) > 4.2 + m) && Math.hypot(x - 58, z + 10.5) > 5 + m
-    && ROAD.dist(x, z) > 2.4 + m && !(x > RIDE.x0 - 9 && x < RIDE.x0 + 8 && z < trackZ(x) && z > trackZ(x) - 6);
+    && ROAD.dist(x, z) > 2.4 + m && !STOPS.some((sx) => x > sx - 9 && x < sx + 8 && z < trackZ(x) && z > trackZ(x) - 6.5)
+    && Math.hypot(x - 104.5, z - trackZ(104.5) + 6) > 3.5 + m && Math.hypot(x - 79, z + 7.6) > 5 + m;
   // print each variant once and stamp it (three-js.md section 9): 5-6 variants per kind, ~3 identical in view
   const stamp = (pieces, cross = false) => pieces.map(([pts, paint]) => ({ pts, m: H.printed(pts, paint, { cross, res: 0.85 }) }));
   const palms = stamp([0, 1, 2, 3, 4, 5].map((k) => palm(40 + k, between(6.5, 9))), true);
@@ -463,53 +511,80 @@ function buildWorld() {
   for (let x = -40; x < 150; x += 0.9 + r3() * 1.6) {
     const side = r3() < 0.55 ? -1 : 1, z = trackZ(x) + side * (2.0 + r3() * 2.4);
     if (ROAD.dist(x, z) < 2) continue;
-    if (!(x > RIDE.x0 - 9 && x < RIDE.x0 + 8 && side < 0)) put(pick(tuftV), { x, z, scale: 0.8 + r3() * 0.5, sway: 0.3 });
+    if (!(side < 0 && STOPS.some((sx) => x > sx - 9 && x < sx + 8))) put(pick(tuftV), { x, z, scale: 0.8 + r3() * 0.5, sway: 0.3 });
   }
-  for (let x = -36; x < 150; x += 9) { const z = trackZ(x) - 2.6; if (ROAD.dist(x, z) > 2.2 && !(x > RIDE.x0 - 9 && x < RIDE.x0 + 13)) put(poleV[0], { x, z, yaw: CAM_YAW }); }
+  for (let x = -36; x < 150; x += 9) { const z = trackZ(x) - 2.6; if (ROAD.dist(x, z) > 2.2 && !STOPS.some((sx) => x > sx - 9 && x < sx + 13)) put(poleV[0], { x, z, yaw: CAM_YAW }); }
   for (let x = -20; x < 150; x += 23 + r3() * 9) { const z = trackZ(x) + 3.2; if (ROAD.dist(x, z) > 2.5) put(sleeperV[0], { x, z, yaw: CAM_YAW + (r3() - 0.5) * 0.3 }); }
   // big near palms along the bottom edge: the lens blurs them, they sell the miniature
   for (let x = -30; x < 150; x += between(13, 19)) { const z = trackZ(x) + between(15, 18); if (ROAD.dist(x, z) > 3) put(pick(palms), { x, z, cross: true, sway: 0.4, scale: between(1.1, 1.3) }); }
 }
 
-// ---- 5. the ride: scroll is the clock -------------------------------------------------------------------------------
-const Q = new URLSearchParams(location.search);
+// ---- 5. the ride: a scroll, swipe or key sends the train on to the next station --------------------------------------
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ride = { u: Q.has('u') ? Number(Q.get('u')) : 0, us: null, fixed: Q.has('u'),
-  read() { if (this.fixed) return this.u; const el = document.getElementById('ride'); if (!el) return 0; const span = Math.max(1, el.offsetHeight - innerHeight); return Math.min(1, Math.max(0, -el.getBoundingClientRect().top / span)); } };
-window.__ride = { set(u) { ride.u = u; ride.fixed = true; ride.us = u; }, get u() { return ride.us; } };
-let noseX = RIDE.x0;
+const Q = new URLSearchParams(location.search);
+const fire = (name, detail) => dispatchEvent(new CustomEvent(name, { detail }));
+// a train's speed profile: pull away, cruise, brake (a trapezoid; position is its integral)
+function trapezoid(t, a = 0.34) { const v = 1 / (1 - a); if (t <= 0) return 0; if (t >= 1) return 1; if (t < a) return 0.5 * v / a * t * t; if (t > 1 - a) { const u = 1 - t; return 1 - 0.5 * v / a * u * u; } return 0.5 * v * a + v * (t - a); }
+const ride = { k: 0, nose: STOP_NOSE(0), from: 0, to: 0, t: 0, dur: 0, moving: false, cam: null, clock: 0, timers: [], arriveAfterOpen: true };
+let opened = false;
+const later = (dt, fn) => ride.timers.push([ride.clock + dt, fn]);
+function arrive() {
+  const k = ride.k, b = boards[k];
+  if (b && !reduce) { b.set(0.78, 0); later(0.13, () => b.set(1, 0)); }   // the board nods: one dip and a quiver
+  later(reduce ? 0 : 0.32, () => fire('ride:arrive', { k }));
+}
+function go(k, { instant = false } = {}) {
+  k = Math.max(0, Math.min(STOPS.length - 1, k | 0));
+  const to = STOP_NOSE(k), first = !opened;
+  ride.k = k;
+  if (instant || reduce || first) {
+    ride.nose = to; ride.moving = false; ride.cam = null;
+    if (first) ride.arriveAfterOpen = true; else arrive();
+    return;
+  }
+  ride.from = ride.nose; ride.to = to; ride.t = 0; ride.dur = 1.3 + Math.abs(to - ride.nose) * 0.055; ride.moving = true;
+  fire('ride:depart', { k });
+}
+window.__ride = { go, get k() { return ride.k; }, get moving() { return ride.moving; }, count: STOPS.length };
+if (Q.has('stop')) go(Number(Q.get('stop')), { instant: true });
 const camAt = new H.THREE.Vector3();
-if (flags.TEST) { placeTrain(noseX); H.cue(0.3, () => H.setOpen(true)); }
+if (flags.TEST) { placeTrain(ride.nose); H.cue(0.3, () => H.setOpen(true)); }
 else H.setCameraController((t, dt, ctx) => {
-  const u = ride.read();
-  ride.us = ride.us === null || reduce || dt === 0 ? u : ride.us + (u - ride.us) * (1 - Math.exp(-dt / 0.3 * 2.2));
-  noseX = RIDE.x0 + ride.us * (RIDE.x1 - RIDE.x0);
-  placeTrain(noseX);
-  const focusX = noseX - 3.5, lead = ctx.frame.aspect < 1 ? -1.5 : 5;   // the train sits left of centre with room ahead
-  ctx.target.set(noseX + lead, 1.2, trackZ(noseX) - 2.2);
-  const pitch = H.THREE.MathUtils.degToRad(43), yaw = H.THREE.MathUtils.degToRad(-6), dist = ctx.view.dist * (ctx.frame.aspect < 1 ? 0.82 : 1);
+  ride.clock += dt;
+  if (ride.moving) {
+    ride.t += dt / ride.dur;
+    ride.nose = ride.from + (ride.to - ride.from) * trapezoid(Math.min(1, ride.t));
+    if (ride.t >= 1) { ride.moving = false; ride.nose = ride.to; arrive(); }
+  }
+  for (let i = ride.timers.length - 1; i >= 0; i--) if (ride.clock >= ride.timers[i][0]) { const fn = ride.timers[i][1]; ride.timers.splice(i, 1); fn(); }
+  placeTrain(ride.nose);
+  // the camera follows half a second behind: the train visibly pulls away, then brakes back into its place in frame
+  const tall = ctx.frame.aspect < 1, lead = tall ? -1.5 : 5, want = ride.nose + lead;
+  ride.cam = ride.cam === null || reduce || dt === 0 ? want : ride.cam + (want - ride.cam) * (1 - Math.exp(-dt / 0.5));
+  ctx.target.set(ride.cam, 1.2, trackZ(ride.cam) + (tall ? 3.2 : -2.2));
+  const pitch = H.THREE.MathUtils.degToRad(43), yaw = H.THREE.MathUtils.degToRad(-6), dist = ctx.view.dist * (tall ? 0.82 : 1);
   ctx.camera.position.set(ctx.target.x + Math.sin(yaw) * Math.cos(pitch) * dist, ctx.target.y + Math.sin(pitch) * dist, ctx.target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
   ctx.camera.lookAt(ctx.target);
-  ctx.setFocus(focusX, 1.4, trackZ(focusX));
+  const fx = ride.nose - 3.5; ctx.setFocus(fx, 1.4, trackZ(fx));
   if (camAt.distanceTo(ctx.target) > 0.5) { camAt.copy(ctx.target); ctx.fitShadow(ctx.lights, ctx.target); }
 });
-// rising: pieces lie flat on the print until the ride brings them into the right third of the frame; nearest first
+// rising: pieces lie flat on the print until the ride brings them near the frame's right edge; nearest first
 const REVEAL_AHEAD = 24;
-let opened = false;
 if (!flags.TEST) H.cue(0.35, () => {
   opened = true;
   for (const c of train) { if (reduce) c.h.reset(1); else H.fold(c.h, true, 0.05); }
   if (reduce) for (const h of reveal) h.reset(1);
+  if (ride.arriveAfterOpen) { ride.arriveAfterOpen = false; later(reduce ? 0.05 : 1.25, arrive); }
 });
 H.onStep(() => {
   if (!opened || reduce) return;
-  const edge = noseX + REVEAL_AHEAD;
+  const edge = (ride.cam ?? ride.nose) + REVEAL_AHEAD;
   const batch = reveal.filter((h) => !h._up && h.x < edge);
   if (!batch.length) return;
   const zs = batch.map((h) => h.z), zMax = Math.max(...zs), zMin = Math.min(...zs);
   for (const h of batch) { h._up = true; H.fold(h, true, (batch.length > 6 ? 0.08 + 0.7 * (zMax - h.z) / Math.max(1, zMax - zMin) : 0.02) + h.jit); }
 });
-H.onRestart(() => { opened = false; for (const h of reveal) h._up = false; });
+H.onRestart(() => { opened = false; ride.clock = 0; ride.timers.length = 0; ride.arriveAfterOpen = true; for (const h of reveal) h._up = false; });
 
 // ---- 6. a living world: egrets, cloud shadows, butterflies at the marigolds ------------------------------------------
 if (!flags.TEST) {
@@ -523,5 +598,6 @@ if (!flags.TEST) {
 
 H.start();
 H.recordFlap = () => {};   // a website never sonifies scroll
-window.__train = { get noseX() { return noseX; }, reveal };
+window.__train = { get noseX() { return ride.nose; }, reveal };
 document.documentElement.classList.add('scene-ready');
+fire('ride:ready', { count: STOPS.length });

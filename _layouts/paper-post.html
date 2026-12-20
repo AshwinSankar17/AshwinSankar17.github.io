@@ -1,0 +1,14 @@
+---
+layout: paper
+---
+<article>
+  <h1>{{ page.title }}</h1>
+  <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>, {{ content | number_of_words | divided_by: 220 | plus: 1 }} min read</p>
+  <div class="article">
+{{ content }}
+  </div>
+  <div class="post-foot">
+    <a class="btn" href="{{ '/blog/' | relative_url }}">All posts</a>
+    <a class="btn" href="{{ '/#blog' | relative_url }}">Back to the ride</a>
+  </div>
+</article>

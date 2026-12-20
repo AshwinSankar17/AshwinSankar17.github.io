@@ -1,8 +1,13 @@
+---
+layout: null
+permalink: /
+sitemap: true
+---
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ashwin Sankar: speech models for Indian languages</title>
 <meta name="description" content="Ashwin Sankar builds and evaluates text-to-speech and speech recognition for Indian languages at IIT Madras, AI4Bharat and Bodhan AI.">
 <meta property="og:title" content="Ashwin Sankar">
@@ -10,195 +15,168 @@
 <meta property="og:image" content="https://ashwinsankar17.github.io/assets/papercraft/poster-wide.jpg">
 <meta property="og:url" content="https://ashwinsankar17.github.io/">
 <meta name="theme-color" content="#ddd5bf">
+<link rel="alternate" type="application/atom+xml" title="Ashwin Sankar: blog" href="/feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='26' height='14' rx='2' fill='%233d5c8b'/%3E%3Crect x='3' y='13' width='26' height='4' fill='%23efe0bc'/%3E%3Ccircle cx='9' cy='24' r='3' fill='%23463a35'/%3E%3Ccircle cx='23' cy='24' r='3' fill='%23463a35'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/papercraft/fonts/spectral-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/papercraft/paper.css">
 <link rel="modulepreload" href="assets/papercraft/three/three.core.js">
 <script type="importmap">{ "imports": { "three": "./assets/papercraft/three/three.module.js", "papercraft/": "./assets/papercraft/" } }</script>
 <style>
-@font-face{font-family:"Spectral";src:url(assets/papercraft/fonts/spectral-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Spectral";src:url(assets/papercraft/fonts/spectral-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Spectral";src:url(assets/papercraft/fonts/spectral-latin-500-normal.woff2) format("woff2");font-weight:500 700;font-display:swap}
-:root{
-  /* paper UI roles, derived from the ride's world: rice-paper page, umber ink, red-oxide accent, ICF-blue cool note */
-  --ground:#ddd5bf; --page:#eee3c9; --page2:#e6d9bb; --core:#fbf5e6; --ink:#3b2516; --accent:#a3402b; --cool:#3d5c8b;
-  --edge:#d3c29c;
-  --cut: inset 1px 1px 0 rgb(251 245 230 / .8), 0 0 0 1px rgb(74 44 30 / .75), 1px 1px 0 1px rgb(74 44 30 / .75);
-  --contact: 2px 3px 2px rgb(74 44 30 / .42);
-  --cast: 10px 14px 22px rgb(74 44 30 / .2);
-  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .38 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  --serif:"Spectral",Georgia,"Times New Roman",serif;
-  --g:clamp(1.1rem,4.5vw,3.5rem);
-}
-*{box-sizing:border-box;min-width:0}
-html{background:var(--ground);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:400 1.08rem/1.6 var(--serif);overflow-x:clip}
-a{color:inherit;text-decoration-color:rgb(163 64 43 / .7);text-decoration-thickness:.08em;text-underline-offset:.18em}
-a:hover{text-decoration-color:var(--ink)}
-:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
-.skip{position:absolute;left:-999px;top:.5rem;z-index:40;background:var(--page);padding:.5rem .8rem;box-shadow:var(--cut)}
-.skip:focus{left:.5rem}
-
-/* ---- the ride: the papercraft scene stays fixed behind; the page scrolls past it ---- */
-canvas{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:0;display:block}
+/* ---- without the ride (no WebGL, or still loading): an ordinary page of stacked sheets over the poster ---- */
 .poster{position:fixed;inset:0;z-index:0;background:var(--ground) url(assets/papercraft/poster-wide.jpg) center/cover no-repeat;transition:opacity .6s ease}
 @media (max-aspect-ratio:1/1){.poster{background-image:url(assets/papercraft/poster-tall.jpg)}}
 .scene-ready .poster{opacity:0;pointer-events:none}
-#ride{position:relative;z-index:1;height:330svh;pointer-events:none}
+canvas{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:0;display:block}
+main{position:relative;z-index:2;display:grid;gap:1.6rem;max-width:40rem;padding:calc(var(--g) + 4.4rem) var(--g) var(--g)}
+.stop{background:var(--paper),var(--page);border-radius:3px 5px 4px 6px;padding:1.3rem 1.4rem 1.2rem;
+  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),var(--cast)}
+.stop h1{font-size:clamp(2rem,5vw,2.6rem);margin-bottom:.5rem}
+.stop h2{font-size:1.6rem;margin-bottom:.8rem}
+.stop h1:focus,.stop h2:focus{outline:none}
+.stop .lede{font-size:1.06rem;line-height:1.5}
+.stop .roles{font-style:italic;font-size:.96rem;opacity:.9}
+.stop-nav,.hint{display:none}
+.wait{font-style:italic;opacity:.75;margin:0}
+.scene-ready .wait,.scene-failed .wait{display:none}
 
-/* the name tag: a card pinned over the scene, top left */
-.tag{position:fixed;z-index:2;top:var(--g);left:var(--g);width:min(26rem,calc(100vw - 2*var(--g)));
-  background:var(--paper),var(--page);border-radius:3px 5px 4px 6px;padding:1.15rem 1.35rem 1.2rem;
-  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),var(--cast);transform:rotate(-.6deg);transform-origin:0 0}
-.tag h1{font-weight:600;font-size:clamp(1.9rem,4.6vw,2.6rem);line-height:1.04;margin:0 0 .45rem;letter-spacing:-.005em}
-.tag p{margin:0;font-size:1.02rem;line-height:1.45}
-.tag .roles{margin-top:.5rem;font-style:italic;font-size:.95rem;opacity:.88}
-.tag .hint{margin-top:.75rem;font-size:.9rem;font-style:italic;color:var(--accent);transition:opacity 1.4s ease}
-.tag .hint.gone{opacity:0}
-.tag .wait{display:none}
-html:not(.scene-ready) .tag .hint{display:none}
-html:not(.scene-ready):not(.scene-failed) .tag .wait{display:block;margin-top:.75rem;font-size:.9rem;font-style:italic;opacity:.75}
-@media (max-width:640px){
-  .tag{top:auto;bottom:calc(var(--g) + env(safe-area-inset-bottom));transform:rotate(-.4deg)}
+/* the route: a printed ticket strip of the stations */
+.route{position:fixed;z-index:4;top:var(--g);left:var(--g);width:min(44rem,calc(100vw - 2*var(--g)));background:var(--paper),var(--page);border-radius:2px 4px 3px 5px;
+  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact);padding:.3rem .7rem}
+.route ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.route ol::before{content:"";position:absolute;left:8%;right:8%;top:19px;border-top:2px dashed rgb(59 37 22 / .55)}
+.route a{position:relative;display:grid;justify-items:center;align-content:start;gap:.2rem;min-height:44px;padding:.35rem 0 .2rem;text-decoration:none;font-size:.82rem;line-height:1.15;text-align:center}
+.route .dot{width:13px;height:13px;margin-top:6px;border-radius:50%;background:var(--page);border:2px solid var(--ink);position:relative;z-index:1}
+.route a[aria-current="step"] .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--page),0 0 0 4px var(--accent)}
+.route a[aria-current="step"] .nm{font-weight:600}
+@media (max-width:640px){.route .nm{display:none}.route a[aria-current="step"] .nm{display:block;position:absolute;top:30px;white-space:nowrap;font-size:.8rem}
+  .route li:first-child a[aria-current="step"] .nm{left:0}.route li:last-child a[aria-current="step"] .nm{right:0}.route{padding-bottom:1.1rem}}
+
+/* ---- the ride: the page stops scrolling; each stop is a sheet that slides up when the train arrives ---- */
+html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
+.ride main{display:block;padding:0;max-width:none}
+.ride .stop{position:fixed;z-index:5;right:var(--g);top:calc(var(--g) + 4.6rem);bottom:var(--g);width:min(31rem,42vw);overflow-y:auto;overscroll-behavior:contain;
+  padding:1.4rem 1.5rem 1.2rem;visibility:hidden;transform:translateY(calc(100vh + 2rem)) rotate(-4deg);transform-origin:20% 100%;
+  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),0 -14px 30px rgb(40 22 10 / .18),var(--cast);
+  transition:transform .45s cubic-bezier(.65,0,.35,1),visibility 0s linear .45s}
+.ride .stop.on{visibility:visible;transform:rotate(.4deg);transition:transform .7s cubic-bezier(.65,0,.35,1),visibility 0s}
+.ride .stop.short{bottom:auto;max-height:calc(100vh - 2*var(--g) - 4.6rem)}
+.ride .stop-nav{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;margin-top:1.2rem;padding-top:.9rem;border-top:1px dashed rgb(59 37 22 / .35)}
+.ride .stop-nav .btn:only-child{margin-left:auto}
+.ride .hint{display:block;font-style:italic;font-size:.92rem;color:var(--accent);margin:.7rem 0 0}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .ride .stop{left:var(--g);right:var(--g);width:auto;top:auto;bottom:calc(var(--g) + env(safe-area-inset-bottom));max-height:54svh;transform:translateY(calc(100vh + 2rem)) rotate(-3deg)}
+  .ride .stop.short{top:auto;bottom:calc(var(--g) + env(safe-area-inset-bottom));max-height:54svh}
+  .ride .stop.on{transform:rotate(.3deg)}
 }
-
-/* ---- the sheet: one big printed card that slides over the scene, throwing a shadow ahead of its edge ---- */
-.sheet{position:relative;z-index:3;background:var(--paper),var(--page);
-  padding:clamp(2.5rem,7vw,5rem) var(--g) clamp(3rem,7vw,5rem);
-  box-shadow:inset 0 1px 0 rgb(251 245 230 / .8),0 -1px 0 rgb(74 44 30 / .7),0 -2px 0 var(--edge)}
-.sheet::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:12vh;pointer-events:none;
-  background:linear-gradient(to top,rgb(40 22 10 / .26),rgb(40 22 10 / .12) 25%,rgb(40 22 10 / .04) 60%,transparent)}
-.sheet > section{max-width:60rem;margin:0 auto clamp(3rem,7vw,4.5rem)}
-.sheet h2{font-weight:600;font-size:clamp(1.65rem,3.4vw,2.2rem);line-height:1.1;margin:0 0 1.1rem}
-.sheet p{margin:0 0 1rem;max-width:38em}
-.lede{font-size:clamp(1.15rem,2vw,1.3rem);line-height:1.5}
-.note{font-style:italic;font-size:.98rem;opacity:.86}
-.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
-@media (max-width:760px){.two{grid-template-columns:1fr}}
-
-/* papers: an atlas plate, framed by a neatline, each paper on its own ruled line */
-.plate{position:relative;background:var(--paper),var(--page2);padding:clamp(1.2rem,3vw,2rem) clamp(1.1rem,3vw,2.2rem);
-  border-radius:2px 4px 3px 5px;box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),3px 5px 8px rgb(74 44 30 / .18)}
-.plate::after{content:"";position:absolute;inset:.55rem;border:1px solid rgb(59 37 22 / .45);outline:1px solid rgb(59 37 22 / .25);outline-offset:-4px;pointer-events:none}
-.papers{list-style:none;margin:0;padding:0}
-.papers li{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:.2rem 1.2rem;padding:1rem 0;border-top:1px solid rgb(59 37 22 / .22)}
-.papers li:first-child{border-top:0}
-.papers .yr{font-style:italic;font-size:1.05rem;opacity:.86;padding-top:.1rem}
-.papers h3{font-weight:600;font-size:1.08rem;line-height:1.3;margin:0}
-.papers .who{font-size:.95rem;margin:.25rem 0 0;opacity:.9}
-.papers .who b{font-weight:600}
-.papers .venue{display:inline-block;font-style:italic;font-size:.92rem;margin-top:.3rem;color:var(--accent)}
-.papers .what{font-size:.95rem;margin:.3rem 0 0}
-@media (max-width:520px){.papers li{grid-template-columns:1fr}.papers .yr{padding:0}}
-
-/* things to use: cut-paper cards, each a different sheet */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr));gap:1.4rem}
-.card{position:relative;background:var(--paper),var(--c,var(--page2));color:var(--t,var(--ink));padding:1.2rem 1.3rem 1.3rem;
-  border-radius:3px 5px 4px 6px;box-shadow:var(--cut),1px 2px 0 var(--e,var(--edge)),var(--contact),var(--cast)}
-.card:nth-child(2n){transform:rotate(.35deg)} .card:nth-child(3n){transform:rotate(-.4deg)}
-.card h3{font-weight:600;font-size:1.25rem;margin:0 0 .4rem}
-.card p{font-size:.98rem;margin:0 0 .8rem}
-.card a{font-weight:600}
-.card.blue{--c:#3d5c8b;--t:#fbf5e6;--e:#2c4469}
-.card.blue a{text-decoration-color:rgb(251 245 230 / .7)}
-
-/* hiring: a red-oxide card, the one accent */
-.hire{background:var(--paper),var(--accent);color:var(--core);padding:clamp(1.5rem,4vw,2.4rem);border-radius:3px 5px 4px 6px;
-  box-shadow:var(--cut),1px 2px 0 #7d2e1f,var(--contact),var(--cast)}
-.hire h2{color:var(--core)}
-.btn{display:inline-block;font:600 1rem/1 var(--serif);color:var(--ink);background:var(--paper),var(--page);text-decoration:none;
-  padding:.85em 1.25em;border-radius:3px 4px 3px 5px;box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),var(--cast);transition:transform .08s,box-shadow .08s}
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:translate(1px,2px);box-shadow:var(--cut),0 0 0 var(--edge),1px 1px 1px rgb(74 44 30 / .45)}
-
-/* contact: luggage tags */
-.tags{display:flex;flex-wrap:wrap;gap:.8rem;list-style:none;margin:1rem 0 0;padding:0}
-.tags a{display:inline-block;background:var(--paper),var(--page2);text-decoration:none;font-weight:600;padding:.6rem 1rem .6rem 1.55rem;position:relative;
-  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact);clip-path:polygon(.7rem 0,100% 0,100% 100%,.7rem 100%,0 50%);min-height:44px;display:inline-flex;align-items:center}
-.tags a::before{content:"";position:absolute;left:.75rem;top:50%;width:.36rem;height:.36rem;margin-top:-.18rem;border-radius:50%;background:var(--ground);box-shadow:inset 0 1px 1px rgb(59 37 22 / .5)}
-.mail{font-size:clamp(1.2rem,3vw,1.6rem);font-weight:600}
-.credits{font-size:.85rem;font-style:italic;opacity:.72;max-width:44em}
-@media (prefers-reduced-motion:reduce){.btn,.tag .hint,.poster{transition:none}}
+@media (prefers-reduced-motion:reduce){.poster,.ride .stop,.ride .stop.on{transition:none}}
 </style>
 </head>
 <body>
-<a class="skip" href="#content">Skip to the page</a>
+<a class="skip" href="#hello">Skip to the content</a>
 <div class="poster" aria-hidden="true"></div>
 
-<header class="tag">
-  <h1>Ashwin Sankar</h1>
-  <p>I build and evaluate speech models for Indian languages: text-to-speech, speech recognition, and the datasets under them.</p>
-  <p class="roles">MS by Research at IIT Madras. AI4Bharat since 2022. Speech at Bodhan AI.</p>
-  <p class="wait">Unfolding the countryside…</p>
-  <p class="hint" id="ride-hint">Scroll to ride the train.</p>
-</header>
+<nav class="route" aria-label="Stations">
+  <ol>
+    <li><a href="#hello" data-k="0"><span class="dot"></span><span class="nm">Chennai</span></a></li>
+    <li><a href="#papers" data-k="1"><span class="dot"></span><span class="nm">Papers</span></a></li>
+    <li><a href="#use" data-k="2"><span class="dot"></span><span class="nm">Models and data</span></a></li>
+    <li><a href="#bodhan" data-k="3"><span class="dot"></span><span class="nm">Bodhan AI</span></a></li>
+    <li><a href="#blog" data-k="4"><span class="dot"></span><span class="nm">Blog</span></a></li>
+    <li><a href="#contact" data-k="5"><span class="dot"></span><span class="nm">Write to me</span></a></li>
+  </ol>
+</nav>
 
-<div id="ride" aria-hidden="true"></div>
-
-<main class="sheet" id="content">
-  <section class="two" aria-labelledby="about-h">
-    <div>
-      <h2 id="about-h">What I work on</h2>
-      <p class="lede">India is often called a voice-first nation: many people would rather speak to their phone than type, in one of 22 scheduled languages and many more besides. I work on making that possible.</p>
-      <p>That means collecting and cleaning speech data, training expressive and controllable text-to-speech, and building the speech recognition and translation that sit beside it. Lately I care most about evaluation: mean opinion scores hide too much, so we ran more than 120,000 pairwise comparisons across 10 Indic languages to find out what listeners actually prefer, and why.</p>
-      <p>I also spend a good share of my time on training efficiency, getting more useful work out of every GPU hour. At <a href="https://github.com/Bodhan-AI">Bodhan AI</a> those pieces come together in open-weight speech models built for India's classrooms.</p>
-    </div>
-    <p class="note">About the ride: every hill is cut to the loudness of a spoken word and printed with its waveform, and each coach carries the letter "a" in a different Indian script: Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Gujarati, Punjabi and Odia.</p>
+<main id="content">
+  <section class="stop short" id="hello" data-k="0" aria-labelledby="hello-h">
+    <h1 id="hello-h" tabindex="-1">Ashwin Sankar</h1>
+    <p class="lede">I build and evaluate speech models for Indian languages: text-to-speech, speech recognition, and the datasets under them.</p>
+    <p class="roles">MS by Research at IIT Madras. At AI4Bharat with Prof. Mitesh Khapra since 2022. Speech at Bodhan AI.</p>
+    <p>India is often called a voice-first nation: many people would rather speak to their phone than type, in one of 22 scheduled languages and many more besides. I work on making that possible, and lately on how to evaluate it honestly at scale.</p>
+    <p class="note">About the ride: every hill is cut to the loudness of a spoken word and printed with its waveform, and each coach carries the letter "a" in a different Indian script.</p>
+    <p class="wait">Unfolding the countryside…</p>
+    <div class="stop-nav"><button class="btn primary" data-go="next">Next stop: Papers</button></div>
+    <p class="hint">Scroll, swipe or use the arrow keys to ride to the next stop.</p>
   </section>
 
-  <section aria-labelledby="papers-h">
-    <h2 id="papers-h">Papers</h2>
+  <section class="stop" id="papers" data-k="1" aria-labelledby="papers-h">
+    <h2 id="papers-h" tabindex="-1">Papers</h2>
     <div class="plate">
       <ol class="papers" reversed>
-        <li><span class="yr">2026</span><div><h3><a href="https://arxiv.org/abs/2604.21481">Preferences of a Voice-First Nation: Large-Scale Pairwise Evaluation and Preference Analysis for TTS in Indian Languages</a></h3>
+        <li><h3><a href="https://arxiv.org/abs/2604.21481">Preferences of a Voice-First Nation: Large-Scale Pairwise Evaluation and Preference Analysis for TTS in Indian Languages</a></h3>
           <p class="who">S. Anand, <b>A. Sankar</b>, I. Sethi, A. Pareek, K. Rajput, G. Yadav, N. Narasimhan, A. Pandya, D. Halder, M. S. U. R. Khan, P. S. V, S. Banga, M. M. Khapra</p>
           <span class="venue">Interspeech 2026</span>
-          <p class="what">Over 120,000 head-to-head judgements of seven TTS systems in 10 languages, scored on six perceptual dimensions from intelligibility to hallucinations.</p></div></li>
-        <li><span class="yr">2025</span><div><h3><a href="https://arxiv.org/abs/2505.18609">RASMALAI: Resources for Adaptive Speech Modeling in Indian Languages with Accents and Intonations</a></h3>
+          <p class="what">Over 120,000 head-to-head judgements of seven TTS systems in 10 languages, on six perceptual dimensions from intelligibility to hallucinations.</p></li>
+        <li><h3><a href="https://arxiv.org/abs/2505.18609">RASMALAI: Resources for Adaptive Speech Modeling in Indian Languages with Accents and Intonations</a></h3>
           <p class="who"><b>A. Sankar</b>, Y. Lacombe, S. Thomas, P. S. Varadhan, S. Gandhi, M. M. Khapra</p>
           <span class="venue">Interspeech 2025</span>
-          <p class="what">A speech corpus with rich text descriptions for 23 Indian languages and English, and Indic Parler-TTS: describe the voice you want in words.</p></div></li>
-        <li><span class="yr">2025</span><div><h3><a href="https://arxiv.org/abs/2411.04699">Towards Building Large Scale Datasets and State-of-the-Art Automatic Speech Translation Systems for 14 Indian Languages</a></h3>
+          <p class="what">A speech corpus with rich text descriptions for 23 Indian languages and English, and Indic Parler-TTS: describe the voice you want in words.</p></li>
+        <li><h3><a href="https://arxiv.org/abs/2411.04699">Towards Building Large Scale Datasets and State-of-the-Art Automatic Speech Translation Systems for 14 Indian Languages</a></h3>
           <p class="who"><b>A. Sankar</b>, S. Jain, N. Narasimhan, D. Choudhary, D. Suman, M. S. U. R. Khan, A. Kunchukuttan, M. M. Khapra, R. Dabre</p>
-          <span class="venue">Preprint</span></div></li>
-        <li><span class="yr">2024</span><div><h3><a href="https://arxiv.org/abs/2409.05356">IndicVoices-R: Unlocking a Massive Multilingual Multi-speaker Speech Corpus for Scaling Indian TTS</a></h3>
+          <span class="venue">Preprint, 2025</span></li>
+        <li><h3><a href="https://arxiv.org/abs/2409.05356">IndicVoices-R: Unlocking a Massive Multilingual Multi-speaker Speech Corpus for Scaling Indian TTS</a></h3>
           <p class="who"><b>A. Sankar</b>, S. Anand, P. S. Varadhan, S. Thomas, M. Singal, S. Kumar, D. Mehendale, A. Krishana, G. Raju, M. Khapra</p>
           <span class="venue">NeurIPS 2024, Datasets and Benchmarks</span>
-          <p class="what">1,704 hours from 10,496 speakers across all 22 scheduled languages, cleaned up from ASR data until it was good enough to train TTS on.</p></div></li>
-        <li><span class="yr">2024</span><div><h3><a href="https://arxiv.org/abs/2407.14056">Rasa: Building Expressive Speech Synthesis Systems for Indian Languages in Low-resource Settings</a></h3>
+          <p class="what">1,704 hours from 10,496 speakers across all 22 scheduled languages, cleaned up from ASR data until it was good enough to train TTS on.</p></li>
+        <li><h3><a href="https://arxiv.org/abs/2407.14056">Rasa: Building Expressive Speech Synthesis Systems for Indian Languages in Low-resource Settings</a></h3>
           <p class="who">P. S. Varadhan, <b>A. Sankar</b>, G. Raju, M. M. Khapra</p>
           <span class="venue">Interspeech 2024</span>
-          <p class="what">A fair expressive voice from one hour of neutral speech and 30 minutes per emotion, if the data is syllabically balanced.</p></div></li>
-        <li><span class="yr">2024</span><div><h3><a href="https://arxiv.org/abs/2407.13435">Enhancing Out-of-Vocabulary Performance of Indian TTS Systems for Practical Applications through Low-Effort Data Strategies</a></h3>
+          <p class="what">A fair expressive voice from one hour of neutral speech and 30 minutes per emotion, if the data is syllabically balanced.</p></li>
+        <li><h3><a href="https://arxiv.org/abs/2407.13435">Enhancing Out-of-Vocabulary Performance of Indian TTS Systems for Practical Applications through Low-Effort Data Strategies</a></h3>
           <p class="who">S. Anand, P. S. Varadhan, <b>A. Sankar</b>, G. Raju, M. M. Khapra</p>
-          <span class="venue">Interspeech 2024</span></div></li>
-        <li><span class="yr">2022</span><div><h3><a href="https://doi.org/10.1007/978-3-031-15512-3_17">Comparative Study of Transformer Models</a></h3>
+          <span class="venue">Interspeech 2024</span></li>
+        <li><h3><a href="https://doi.org/10.1007/978-3-031-15512-3_17">Comparative Study of Transformer Models</a></h3>
           <p class="who"><b>A. Sankar</b>, R. Dhanalakshmi</p>
-          <span class="venue">Australasian Database Conference 2022</span></div></li>
+          <span class="venue">Australasian Database Conference 2022</span></li>
       </ol>
     </div>
-    <p class="note" style="margin-top:1rem">Full list on <a href="https://scholar.google.com/citations?user=aSS-6e8AAAAJ">Google Scholar</a>.</p>
+    <p class="note" style="margin-top:.9rem">Full list on <a href="https://scholar.google.com/citations?user=aSS-6e8AAAAJ">Google Scholar</a>.</p>
+    <div class="stop-nav"><button class="btn" data-go="prev">Back to Chennai</button><button class="btn primary" data-go="next">Next stop: Models and data</button></div>
   </section>
 
-  <section aria-labelledby="use-h">
-    <h2 id="use-h">Things you can use</h2>
+  <section class="stop" id="use" data-k="2" aria-labelledby="use-h">
+    <h2 id="use-h" tabindex="-1">Models and data you can use</h2>
     <div class="cards">
-      <article class="card blue"><h3>Indic Parler-TTS</h3><p>Type a sentence, then type how it should sound: who is speaking, how fast, how expressive, how clean the recording. 20 Indic languages and English.</p><a href="https://huggingface.co/ai4bharat/indic-parler-tts">Model card</a>&emsp;<a href="https://huggingface.co/spaces/ai4bharat/indic-parler-tts">Try the demo</a></article>
+      <article class="card blue"><h3>Indic Parler-TTS</h3><p>Type a sentence, then type how it should sound: who is speaking, how fast, how expressive, how clean the recording. 20 Indic languages and English.</p><a href="https://huggingface.co/ai4bharat/indic-parler-tts">Model card</a><a href="https://huggingface.co/spaces/ai4bharat/indic-parler-tts">Try the demo</a></article>
       <article class="card"><h3>IndicVoices-R</h3><p>The largest multi-speaker TTS corpus for Indian languages. Data and code are open.</p><a href="https://github.com/AI4Bharat/IndicVoices-R">Get the data</a></article>
       <article class="card"><h3>Rasa</h3><p>Studio-recorded expressive speech, with emotions, for Indian languages.</p><a href="https://ai4bharat.iitm.ac.in/rasa/v1/">Listen to Rasa</a></article>
       <article class="card"><h3>ot-flow-matching-tts</h3><p>A flow-matching diffusion transformer for speech synthesis and speech editing.</p><a href="https://github.com/AshwinSankar17/ot-flow-matching-tts">Read the code</a></article>
       <article class="card"><h3>astravani</h3><p>A small toolkit that takes the boilerplate out of preparing TTS data.</p><a href="https://github.com/AshwinSankar17/astravani">Read the code</a></article>
     </div>
+    <div class="stop-nav"><button class="btn" data-go="prev">Back to Papers</button><button class="btn primary" data-go="next">Next stop: Bodhan AI</button></div>
   </section>
 
-  <section class="hire" aria-labelledby="hire-h">
-    <h2 id="hire-h">The Bodhan AI Speech team is hiring</h2>
-    <p>Engineers and product people. The quickest way to get our attention is a pull request: pick something in the Bodhan AI Cookbook you can improve and send it.</p>
-    <a class="btn" href="https://github.com/Bodhan-AI/Bodhan-AI-Cookbook">Open the cookbook</a>
+  <section class="stop short" id="bodhan" data-k="3" aria-labelledby="bodhan-h">
+    <h2 id="bodhan-h" tabindex="-1">Bodhan AI</h2>
+    <p>At <a href="https://github.com/Bodhan-AI">Bodhan AI</a> I work on the open-weight speech models behind India's education stack: speech recognition and text-to-speech built for classrooms, in the languages students actually speak.</p>
+    <div class="hire">
+      <h3 style="font-size:1.3rem;margin:0 0 .5rem">The Speech team is hiring</h3>
+      <p>Engineers and product people. The quickest way to get our attention is a pull request: pick something in the Bodhan AI Cookbook you can improve and send it.</p>
+      <a class="btn" href="https://github.com/Bodhan-AI/Bodhan-AI-Cookbook">Open the cookbook</a>
+    </div>
+    <div class="stop-nav"><button class="btn" data-go="prev">Back to Models and data</button><button class="btn primary" data-go="next">Next stop: Blog</button></div>
   </section>
 
-  <section aria-labelledby="contact-h">
-    <h2 id="contact-h">Write to me</h2>
-    <a class="mail" href="mailto:ashwins1211@gmail.com">ashwins1211@gmail.com</a>
+  <section class="stop short" id="blog" data-k="4" aria-labelledby="blog-h">
+    <h2 id="blog-h" tabindex="-1">Blog</h2>
+    {% assign latest = site.posts | slice: 0, 3 %}
+    {% if latest.size > 0 %}
+    <ul class="posts">
+      {% for post in latest %}
+      <li><h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+        <span class="date">{{ post.date | date: "%-d %B %Y" }}</span>
+        <p>{{ post.description | default: post.excerpt | strip_html | strip_newlines | truncate: 150 }}</p></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No posts yet.</p>
+    {% endif %}
+    <p style="margin-top:1rem"><a class="btn" href="{{ '/blog/' | relative_url }}">All posts</a></p>
+    <div class="stop-nav"><button class="btn" data-go="prev">Back to Bodhan AI</button><button class="btn primary" data-go="next">Next stop: Write to me</button></div>
+  </section>
+
+  <section class="stop short" id="contact" data-k="5" aria-labelledby="contact-h">
+    <h2 id="contact-h" tabindex="-1">Write to me</h2>
+    <p>Collaborations on speech data, evaluation and Indian-language TTS are always welcome.</p>
+    <p><a href="mailto:ashwins1211@gmail.com" style="font-size:1.25rem;font-weight:600">ashwins1211@gmail.com</a></p>
     <ul class="tags">
       <li><a href="https://github.com/AshwinSankar17">GitHub</a></li>
       <li><a href="https://huggingface.co/AshwinSankar">Hugging Face</a></li>
@@ -206,21 +184,12 @@ html:not(.scene-ready):not(.scene-failed) .tag .wait{display:block;margin-top:.7
       <li><a href="https://www.linkedin.com/in/ashwin-s2000">LinkedIn</a></li>
       <li><a href="https://x.com/_iunravel">X</a></li>
     </ul>
+    <p class="credits" style="margin-top:1.2rem">The ride is built in the browser with three.js and the MIT-licensed <a href="https://github.com/xikhar/papercraft">papercraft</a> kit by Shikhar. Type is Spectral and Noto Sans, under the SIL Open Font License.</p>
+    <div class="stop-nav"><button class="btn" data-go="prev">Back to Blog</button><button class="btn primary" data-go="first">Ride back to Chennai</button></div>
   </section>
-
-  <p class="credits">The ride is built in the browser with three.js and the MIT-licensed <a href="https://github.com/xikhar/papercraft">papercraft</a> kit by Shikhar. Type is Spectral and Noto Sans, both under the SIL Open Font License.</p>
 </main>
 
-<script>
-  // the hint fades at the first scroll; the scene's loop pauses once the sheet covers it
-  addEventListener('scroll', function once() { document.getElementById("ride-hint").classList.add('gone'); removeEventListener('scroll', once); }, { passive: true });
-  addEventListener('error', function (e) { if (String(e.filename || '').includes('papercraft')) document.documentElement.classList.add('scene-failed'); });
-  new IntersectionObserver(function (entries) {
-    var pc = window.__papercraft; if (!pc) return;
-    var tag = document.querySelector('.tag');
-    if (entries[0].isIntersecting) { pc.resume(); tag.style.visibility = ''; } else { pc.step(1 / 60); tag.style.visibility = 'hidden'; }
-  }, { rootMargin: '0px 0px -10% 0px' }).observe(document.getElementById('ride'));
-</script>
-<script type="module" src="./assets/papercraft/scene.js" onerror="document.documentElement.classList.add('scene-failed')"></script>
+<script src="assets/papercraft/ride-ui.js"></script>
+<script type="module" src="./assets/papercraft/scene.js"></script>
 </body>
 </html>
