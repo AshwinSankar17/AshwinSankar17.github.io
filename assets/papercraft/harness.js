@@ -130,12 +130,13 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   // window. ?ss=2 supersamples (renders at 2x and lets the browser downsample): review captures at the shipped frames'
   // edge smoothness; the live view on a retina screen gets the same from its pixel ratio.
   const SS = Math.max(1, Number(Q.get('ss')) || 1);
+  let PR_SCALE = 1;   // lowered by setPixelScale when a device can't keep up with the full pixel ratio
   const pair = (s, re) => { const m = re.exec(String(s ?? '')); return m ? [Number(m[1]), Number(m[2])] : null; };
   const SIZE = pair(Q.get('size'), /^(\d+)x(\d+)$/i) || size;
   const ASPECT = (() => { const p = pair(Q.get('aspect') ?? aspect, /^([\d.]+)\s*[:x/]\s*([\d.]+)$/i); return p ? p[0] / p[1] : typeof aspect === 'number' ? aspect : null; })();
   function frameBox() {   // drawing size (CSS px; times pr = device px), its size on screen (cw x ch) and pixel ratio
     if (SIZE) { const k = Math.min(1, innerWidth / SIZE[0], innerHeight / SIZE[1]); return { w: SIZE[0], h: SIZE[1], cw: SIZE[0] * k, ch: SIZE[1] * k, pr: SS }; }
-    const pr = Math.min(3, Math.min(devicePixelRatio, 2) * SS);
+    const pr = Math.max(0.5, Math.min(3, Math.min(devicePixelRatio, 2) * SS) * PR_SCALE);
     if (ASPECT) { const cw = Math.min(innerWidth, innerHeight * ASPECT), ch = cw / ASPECT; return { w: Math.round(cw), h: Math.round(ch), cw, ch, pr }; }
     return { w: innerWidth, h: innerHeight, cw: innerWidth, ch: innerHeight, pr };
   }
@@ -485,7 +486,8 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   /** A group whose printed panes glow (P.glow): dim by day, lit at dusk and night. */
   const glowing = (group) => { glowers.push(group); group.traverse((o) => o.userData.setGlow?.(0.35)); };
 
-  const H = { THREE, P2, flags, renderer, scene, camera, paper, view, target, walk, hinges, spots, bounds, frame, heroHeight, groundAt, stack, dome,
+  const setPixelScale = (k) => { if (Math.abs(k - PR_SCALE) < 1e-3) return; PR_SCALE = k; dispatchEvent(new Event('resize')); };
+  const H = { setPixelScale, get pixelScale() { return PR_SCALE; }, THREE, P2, flags, renderer, scene, camera, paper, view, target, walk, hinges, spots, bounds, frame, heroHeight, groundAt, stack, dome,
     printGround, popup, printed, cardOpts, inFrame, inReach, walkArea, sharpAt, lamp, glowing, hero: null, heroStride: null, stepHooks: [], onStep: (fn) => H.stepHooks.push(fn), restartHooks: [], onRestart: (fn) => H.restartHooks.push(fn), heroTurn: 'yaw',
     setHero: (h, { stride = null, turn = 'yaw', step = null, surface = null, steps = true } = {}) => { H.hero = h; H.heroStride = stride; H.heroTurn = turn; H.heroStep = step || heroHeight / 3; H.heroSurface = surface; H.heroSteps = steps; },
     cameraController: null, setCameraController: (fn) => { H.cameraController = fn; },

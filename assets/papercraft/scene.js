@@ -843,8 +843,18 @@ if (Q.has('stop')) go(Number(Q.get('stop')), { instant: true });
 const camAt = new H.THREE.Vector3();
 let moodAt = -1;
 const DAY_M = { glow: 0.0 }, GOLD_M = { ...MOODS.golden, glow: 0.12 }, DUSK_M = { ...MOODS.dusk, glow: 1.25 };   // windows dark by day, lit at dusk
+let lastWall = 0, frameEma = 0, emaN = 0, settleUntil = 0;
+// the ride keeps wall-clock time: the scene's own clock is clamped to 50 ms a frame, so on a slow device it would run
+// slow and leave the visitor waiting on a train that takes twice as long; a slow frame is a longer step instead.
+// A device that can't hold ~22 fps also renders at a lower pixel ratio, a step at a time.
 if (flags.TEST) { placeTrain(ride.nose); H.cue(0.3, () => H.setOpen(true)); }
-else H.setCameraController((t, dt, ctx) => {
+else H.setCameraController((t, sdt, ctx) => {
+  const now = performance.now(), wall = lastWall ? Math.min(0.5, (now - lastWall) / 1000) : 0; lastWall = now;
+  const dt = Math.max(sdt, wall);
+  if (wall > 0.001 && sdt > 0) {
+    frameEma = emaN++ ? frameEma + (wall - frameEma) * 0.08 : wall;
+    if (emaN > 45 && now > settleUntil && frameEma > 0.045 && H.pixelScale > 0.55) { H.setPixelScale(Math.max(0.5, H.pixelScale * 0.8)); settleUntil = now + 2500; emaN = 0; }
+  }
   ride.clock += dt;
   const was = ride.nose;
   if (ride.moving) {

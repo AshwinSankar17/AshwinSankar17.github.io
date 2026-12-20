@@ -5,7 +5,7 @@
   var stops = Array.prototype.slice.call(document.querySelectorAll('.stop'));
   var links = Array.prototype.slice.call(document.querySelectorAll('.route a[data-k]'));
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cur = 0, moving = false, quietUntil = 0, wheelSum = 0, started = false;
+  var cur = 0, moving = false, quietUntil = 0, quietCap = 0, wheelSum = 0, started = false;
   var N = stops.length;
 
   function indexOfHash() {
@@ -42,7 +42,7 @@
   addEventListener('ride:depart', function () { moving = true; });
   addEventListener('ride:arrive', function (e) {
     var k = e.detail.k;
-    cur = k; moving = false; quietUntil = performance.now() + (reduce ? 150 : 700);   // let a trackpad's glide die out
+    cur = k; moving = false; quietUntil = performance.now() + (reduce ? 150 : 450); quietCap = quietUntil + 1100;   // let a trackpad's glide die out
     show(k); mark(k);
     var h = stops[k].querySelector('h1, h2');
     if (h && started && document.activeElement && document.activeElement !== document.body && !stops[k].contains(document.activeElement)) h.focus({ preventScroll: true });
@@ -88,7 +88,12 @@
     var dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (sheetTakes(e.target, dy)) return;
     e.preventDefault();
-    if (busy()) { wheelSum = 0; return; }
+    if (busy()) {
+      // a trackpad keeps sending wheel events after the fingers lift: while they keep coming just after an arrival,
+      // treat them as the same gesture, so one flick moves one section
+      var t = performance.now(); if (!moving && t < quietUntil) quietUntil = Math.min(quietCap, t + 220);
+      wheelSum = 0; return;
+    }
     wheelSum += dy;
     if (Math.abs(wheelSum) > 40) go(cur + (wheelSum > 0 ? 1 : -1));
   }, { passive: false });
