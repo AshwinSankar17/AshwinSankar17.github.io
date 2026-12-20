@@ -1,0 +1,2 @@
+# Static output of the site build. This file only tells GitHub Pages to also serve .well-known (Android app links).
+include: [".well-known"]

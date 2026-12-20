@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Overgeared</title>
+<style>
+  html,body{margin:0;height:100%;background:#121214;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:420px;margin:0 auto;padding:24px}
+  h1{margin:0;font-size:34px;line-height:1.1}
+  p{margin:0;color:#BDBDBE}
+  a.btn{display:block;text-align:center;background:#F4CE23;color:#121214;font-weight:600;text-decoration:none;padding:14px 18px;border-radius:999px}
+  a.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Overgeared</h1>
+  <p>This link opens the Overgeared training app on Android.</p>
+  <a class="btn" id="open" href="intent://ashwinsankar17.github.io/app/#Intent;scheme=https;package=com.ashwinsankar.arise;end">Open the app</a>
+</main>
+<script>
+  // Carry the tab to open (?open=train) into the app link.
+  var q = location.search || "";
+  document.getElementById("open").href = "intent://ashwinsankar17.github.io/app/" + q + "#Intent;scheme=https;package=com.ashwinsankar.arise;end";
+</script>
+</body>
+</html>
