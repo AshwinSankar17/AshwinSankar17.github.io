@@ -38,36 +38,37 @@ main{position:relative;z-index:2;display:grid;gap:1.6rem;max-width:40rem;padding
 .wait{font-style:italic;opacity:.75;margin:0}
 .scene-ready .wait,.scene-failed .wait{display:none}
 
-/* the route: a narrow ticket strip down the left edge, one dot per station */
-.route{position:fixed;z-index:4;top:var(--g);left:var(--g);background:var(--paper),var(--page);border-radius:2px 4px 3px 5px;
-  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact);padding:.45rem .8rem .45rem .35rem}
-.route ol{list-style:none;margin:0;padding:0 0 0 16px;display:flex;flex-direction:column;position:relative}
-.route ol::before{content:"";position:absolute;left:22.5px;top:22px;bottom:22px;border-left:2px dashed rgb(59 37 22 / .55)}
-.route a{position:relative;display:flex;align-items:center;gap:.6rem;min-height:44px;text-decoration:none;font-size:.82rem;line-height:1.15;white-space:nowrap}
-.route .dot{flex:none;width:13px;height:13px;border-radius:50%;background:var(--page);border:2px solid var(--ink);position:relative;z-index:1}
-.route a[aria-current="step"] .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--page),0 0 0 4px var(--accent)}
-.route a[aria-current="step"] .nm{font-weight:600}
+/* the route. Without the scene it is a plain list of sections at the top of the page; during the ride it is
+   printed on each sheet instead (.line, added by ride-ui.js), so nothing floats over the model but the sheet itself */
+.route{padding:var(--g) var(--g) 0}
+.route ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem}
+.route .dot{display:none}
+.route a{font-size:.9rem}
+.route a[aria-current="step"]{font-weight:600}
+.ride .route{display:none}
+.line{margin:-.3rem 0 1rem;padding-bottom:.75rem;border-bottom:1.5px dashed rgb(59 37 22 / .35)}
+.line ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.line ol::before{content:"";position:absolute;left:calc(100% / 12);right:calc(100% / 12);top:5px;border-top:1.5px solid var(--ink)}
+.line a{display:grid;justify-items:center;gap:.3rem;text-decoration:none;font-size:.7rem;line-height:1.15;text-align:center;color:var(--ink);padding-bottom:.1rem}
+.line a::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--page);border:1.5px solid var(--ink);position:relative;z-index:1}
+.line a.past::before{background:var(--ink)}
+.line a[aria-current="step"]{font-weight:600;color:var(--accent)}
+.line a[aria-current="step"]::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2.5px var(--page),0 0 0 3.5px var(--accent)}
+.line a:hover{color:var(--accent)}
+@media (max-width:640px){.line a{font-size:0;gap:0}.line a[aria-current="step"]{font-size:.7rem;gap:.3rem;white-space:nowrap}
+  .line li:first-child a[aria-current="step"]{justify-items:start}.line li:last-child a[aria-current="step"]{justify-items:end}}
 .beta{display:inline-block;margin-left:.4em;padding:.05em .45em;font-size:.72rem;font-weight:600;vertical-align:.15em;border:1.5px solid currentColor;border-radius:2px 4px 3px 5px;color:var(--accent)}
 .news{border-left:3px solid var(--accent);padding-left:.7rem}
-.route .tr{position:absolute;left:0;top:8.33%;width:10px;height:30px;margin-top:-15px;z-index:2;pointer-events:none;display:none;color:var(--accent)}
-.route .tr svg{display:block;transform:translateX(10px) rotate(90deg);transform-origin:0 0}
-.ride .route .tr{display:block}
-/* phones: the strip moves to the top right corner, above the sheet, and shows only the dots and the current station */
-@media (max-width:640px){
-  .route{top:calc(var(--g) + env(safe-area-inset-top));left:auto;right:var(--g);transform:none;padding:.3rem .45rem .3rem .2rem}
-  .route ol{padding-left:14px}.route ol::before{left:20.5px;top:18px;bottom:18px}
-  .route a{min-height:36px;gap:0}.route .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .route a[aria-current="step"] .nm{position:absolute;right:calc(100% + .7rem);width:auto;height:auto;clip:auto;overflow:visible;padding:.15rem .45rem;background:var(--paper),var(--page);box-shadow:var(--cut),var(--contact);border-radius:2px 4px 3px 5px;font-size:.8rem}}
 
 /* ---- the ride: the page stops scrolling; each stop is a sheet that slides up when the train arrives ---- */
 html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
 .ride main{display:block;padding:0;max-width:none}
-.ride .stop{position:fixed;z-index:5;right:var(--g);top:calc(var(--g) + 4.6rem);bottom:var(--g);width:min(31rem,42vw);overflow-y:auto;overscroll-behavior:contain;
+.ride .stop{position:fixed;z-index:5;right:var(--g);top:var(--g);bottom:var(--g);width:min(31rem,42vw);overflow-y:auto;overscroll-behavior:contain;
   padding:1.4rem 1.5rem 1.2rem;visibility:hidden;transform:translateY(calc(100vh + 2rem)) rotate(-4deg);transform-origin:20% 100%;
   box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),0 -14px 30px rgb(40 22 10 / .18),var(--cast);
   transition:transform .45s cubic-bezier(.65,0,.35,1),visibility 0s linear .45s}
 .ride .stop.on{visibility:visible;transform:rotate(.4deg);transition:transform .7s cubic-bezier(.65,0,.35,1),visibility 0s}
-.ride .stop.short{bottom:auto;max-height:calc(100vh - 2*var(--g) - 4.6rem)}
+.ride .stop.short{bottom:auto;max-height:calc(100vh - 2*var(--g))}
 .ride .stop-nav{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;margin-top:1.2rem;padding-top:.9rem;border-top:1px dashed rgb(59 37 22 / .35)}
 .ride .stop-nav .btn:only-child{margin-left:auto}
 .ride .hint{display:block;font-style:italic;font-size:.92rem;color:var(--accent);margin:.7rem 0 0}
