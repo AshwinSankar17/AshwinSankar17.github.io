@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ashwinsankar.arise",
+      "sha256_cert_fingerprints": ["BA:19:10:FE:29:7D:07:04:CD:F0:B3:34:E3:3D:98:9A:2B:B5:E9:7C:4D:60:54:B1:87:A8:71:B6:CD:52:F7:D9"]
+    }
+  }
+]
