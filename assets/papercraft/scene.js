@@ -31,7 +31,7 @@ QA         ?test card; every stop on desktop and phone; mid-leg frames; build ti
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, boxFold } from 'papercraft/lib/paperkit-3d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js';
+import { createHarness, MOODS } from './harness.js';
 
 // fonts the prints use (scripts on the coaches, the station board): loaded before anything prints
 const SCRIPT_FONTS = ['tamil', 'devanagari', 'telugu', 'kannada', 'malayalam', 'bengali', 'gujarati', 'gurmukhi', 'oriya'];
@@ -61,7 +61,7 @@ const H = createHarness({
   view: { pitch: 43, dist: 52, fov: 26, target: [RIDE.x0 + 6, 1.2, trackZ(RIDE.x0) - 1.5] },
   testView: { dist: 34, target: [3, 1.5, -2] },
   autoOpen: false, roam: true, crossTurn: 30,
-  light: { leak: '#9a5f34' },
+  light: { leak: '#9a5f34', shadowExtent: 66 },
   lens: { haze: '#d8cdb8', greenDesat: 0.15 },
 });
 const { flags } = H;
@@ -342,27 +342,27 @@ const crane = (col) => P2.drawnPiece((g, ink) => {
   D.poly(g, [[-1.6, 0], [-1.25, 0], [-0.6, 7], [-0.9, 7]]); D.poly(g, [[1.25, 0], [1.6, 0], [0.9, 7], [0.6, 7]]);
   D.rect(g, -1.4, 3.2, 2.8, 0.22); D.rect(g, -3.8, 7, 8.4, 0.5); D.poly(g, [[-0.9, 7.4], [0.9, 7.4], [0, 9]]);
   g.fillStyle = ink(P2.shade(col, -0.3), 'print'); for (let k = 0; k < 10; k++) D.rect(g, -3.6 + k * 0.82, 7.05, 0.06, 0.4);
-  g.fillStyle = ink(C.cream); D.rect(g, -0.5, 6.1, 1.0, 0.8, 0.06);
-  g.fillStyle = ink('#3a3530'); D.rect(g, 3.0, 5.4, 0.04, 1.6); D.rect(g, 2.6, 5.1, 0.9, 0.35);
-}, { w: 9.0, h: 9.2, name: 'crane' });
+  g.fillStyle = ink(C.cream); D.rect(g, -0.9, 6.1, 1.8, 0.95, 0.06);
+  g.fillStyle = ink('#3a3530'); D.rect(g, 3.0, 5.35, 0.09, 1.75); D.rect(g, 2.6, 5.1, 0.9, 0.35);
+}, { w: 10.2, h: 9.3, name: 'crane' });
 const containers = (seed) => P2.drawnPiece((g, ink) => {
   const r = P2.rng(seed), cols = [C.coral, C.teal, C.ochre, C.navy, '#8d3a31', C.lilac];
   for (let row = 0; row < 3; row++) for (let i = 0; i < 3 - (row === 2 ? 1 : 0); i++) {
     const col = cols[Math.floor(r() * cols.length)]; g.fillStyle = ink(col); D.rect(g, -2.4 + i * 1.62 + row * 0.4, row * 0.78, 1.55, 0.8, 0.03);
     g.fillStyle = ink(P2.shade(col, -0.3), 'print'); for (let k = 1; k < 8; k++) D.rect(g, -2.4 + i * 1.62 + row * 0.4 + k * 0.19, row * 0.78 + 0.08, 0.03, 0.64);
   }
-}, { w: 5.4, h: 2.4, name: 'containers' });
+}, { w: 7.0, h: 2.5, name: 'containers' });
 const ship = () => P2.drawnPiece((g, ink) => {
   g.fillStyle = ink('#2f3e52'); D.poly(g, [[-6, 0.4], [5.4, 0.4], [6.4, 1.6], [-6.2, 1.6]]);
   g.fillStyle = ink('#b9433a'); D.rect(g, -6, 0.2, 11.6, 0.35);
-  g.fillStyle = ink(C.cream); D.rect(g, -5.6, 1.6, 2.2, 1.9, 0.08); D.rect(g, -5.2, 3.5, 1.4, 0.5);
-  const cols = [C.coral, C.teal, C.ochre, C.navy]; for (let i = 0; i < 6; i++) for (let row = 0; row < 2; row++) { g.fillStyle = ink(cols[(i + row) % 4]); D.rect(g, -3.1 + i * 1.45, 1.6 + row * 0.7, 1.4, 0.68, 0.03); }
+  g.fillStyle = ink(C.cream); D.rect(g, -5.6, 1.5, 2.2, 2.0, 0.08); D.rect(g, -5.2, 3.4, 1.4, 0.6);
+  const cols = [C.coral, C.teal, C.ochre, C.navy]; for (let i = 0; i < 6; i++) for (let row = 0; row < 2; row++) { g.fillStyle = ink(cols[(i + row) % 4]); D.rect(g, -3.1 + i * 1.45, 1.52 + row * 0.7, 1.5, 0.76, 0.03); }
   g.fillStyle = ink('#3a4652', 'print'); for (let k = 0; k < 4; k++) D.rect(g, -5.4 + k * 0.5, 2.9, 0.32, 0.3);
 }, { w: 13.2, h: 4.2, name: 'ship' });
 const sailboat = (seed) => P2.drawnPiece((g, ink) => {
   g.fillStyle = ink(C.cream); D.poly(g, [[-1.2, 0.2], [1.3, 0.2], [0.9, 0.7], [-0.9, 0.7]]);
   g.fillStyle = ink('#3a3530'); D.rect(g, -0.04, 0.6, 0.08, 2.8);
-  g.fillStyle = ink(seed % 2 ? C.coral : '#f7f2e6'); D.poly(g, [[0.05, 0.8], [1.1, 0.85], [0.05, 3.3]]); D.poly(g, [[-0.05, 1.0], [-0.95, 1.0], [-0.05, 2.9]]);
+  g.fillStyle = ink(seed % 2 ? C.coral : '#f7f2e6'); D.poly(g, [[-0.02, 0.8], [1.1, 0.85], [-0.02, 3.3]]); D.poly(g, [[0.02, 1.0], [-0.95, 1.0], [0.02, 2.9]]);
 }, { w: 2.8, h: 3.6, name: 'sailboat' });
 const lighthouse = () => P2.drawnPiece((g, ink) => {
   g.fillStyle = ink(C.cream); D.poly(g, [[-0.8, 0], [0.8, 0], [0.5, 6.5], [-0.5, 6.5]]);
@@ -399,7 +399,7 @@ const parapet = (len) => [P2.shape.rect(len, 0.8), (P) => { P.gradient('#d8d2c3'
 // a metro on its own viaduct, far up-screen: the deck and piers are one cut; the train is its own card that runs on it
 const metroDeck = (len) => [P2.fromDrawing((g) => { for (let u = -len / 2 + 2; u < len / 2; u += 7.5) { D.rect(g, -0.45 + u, 0, 0.9, 4.6); D.rect(g, u - 1.15, 4.35, 2.3, 0.55, 0.08); } D.rect(g, -len / 2, 4.85, len, 1.0); }, { w: len + 0.2, h: 6.0, name: 'metro deck' }),
   (P) => { P.gradient('#e3ddd2', '#c4bdb0', 0.4); P.felt(0.5); P.layer(P2.shape.rect(len + 0.2, 0.3).map(([a, b]) => [a, b + 5.5]), C.lilac, { lip: 0.7 }); P.innerShade('#4a4236', { alpha: 0.25, blurPx: 10 }); }];
-const metroTrain = () => [P2.fromDrawing((g) => { for (let k = 0; k < 3; k++) D.rect(g, -6.3 + k * 4.2, 0, 4.1, 1.35, 0.35); }, { w: 12.8, h: 1.5, name: 'metro' }),
+const metroTrain = () => [P2.fromDrawing((g) => { for (let k = 0; k < 3; k++) D.rect(g, -6.3 + k * 4.2, 0, 4.3, 1.35, 0.35); D.rect(g, -6, 0.3, 12, 0.6); }, { w: 12.8, h: 1.5, name: 'metro' }),
   (P) => { P.fill('#eceeee'); P.layer(P2.shape.rect(12.8, 0.22).map(([a, b]) => [a, b + 0.35]), C.lilac, { lip: 0.4 }); P.layer((g) => { for (let u = -6.0; u < 6.2; u += 0.85) g.fillRect(u, 0.7, 0.55, 0.42); }, '#3a4752', { lip: 0.2, shadow: 0.5 }); P.glow((g) => { for (let u = -6.0; u < 6.2; u += 0.85) g.fillRect(u + 0.04, 0.74, 0.47, 0.34); }); }];
 TOPPERS.saw = (w) => P2.fromDrawing((g) => { const n = 4, sw = w * 0.9 / n; for (let k = 0; k < n; k++) D.poly(g, [[-w * 0.45 + k * sw, 0], [-w * 0.45 + (k + 1) * sw, 0], [-w * 0.45 + (k + 1) * sw, 1.2], [-w * 0.45 + k * sw + 0.02, 0.05]]); D.rect(g, -w * 0.45, 0, w * 0.9, 0.2); }, { w: w * 0.95, h: 1.3, name: 'saw' });
 // the library front: shelves of book spines behind a glass wall, two great columns at the door
@@ -442,13 +442,13 @@ const SHIRTS = [C.coral, C.teal, C.ochre, C.navy, C.lilac, '#f3efe4', '#8d3a31',
 const person = (seed) => P2.drawnPiece((g, ink) => {
   const r = P2.rng(seed), s = 0.9 + r() * 0.2, shirt = SHIRTS[seed % SHIRTS.length], legs = ['#3a3f4a', '#5a4a3a', '#2f4a6e', '#d9cfc0'][seed % 4], skin = ['#8a5a3c', '#a06a46', '#6e4630', '#b47c58'][seed % 4], sari = seed % 5 === 1;
   g.fillStyle = ink(legs); D.rect(g, -0.17 * s, 0, 0.14 * s, 0.85 * s, 0.04); D.rect(g, 0.03 * s, 0, 0.14 * s, 0.85 * s, 0.04);
-  g.fillStyle = ink(shirt); if (sari) D.poly(g, [[-0.3 * s, 0.02], [0.3 * s, 0.02], [0.24 * s, 1.35 * s], [-0.24 * s, 1.35 * s]]); else D.rect(g, -0.24 * s, 0.78 * s, 0.48 * s, 0.62 * s, 0.1);
-  g.fillStyle = ink(skin); D.ell(g, 0, 1.58 * s, 0.15 * s, 0.17 * s); D.rect(g, -0.05 * s, 1.36 * s, 0.1 * s, 0.1 * s);
+  g.fillStyle = ink(shirt); if (sari) D.poly(g, [[-0.3 * s, 0.02], [0.3 * s, 0.02], [0.24 * s, 1.42 * s], [-0.24 * s, 1.42 * s]]); else D.rect(g, -0.24 * s, 0.78 * s, 0.48 * s, 0.62 * s, 0.1);
+  g.fillStyle = ink(skin); D.ell(g, 0, 1.58 * s, 0.15 * s, 0.17 * s); D.rect(g, -0.05 * s, 1.3 * s, 0.1 * s, 0.2 * s);
   g.fillStyle = ink('#2a2420'); D.ell(g, 0, 1.68 * s, 0.155 * s, 0.09 * s);
-  if (seed % 3 === 0) { g.fillStyle = ink(['#3a3530', C.ochre, '#8d3a31'][seed % 3 === 0 ? (seed >> 2) % 3 : 0]); D.rect(g, 0.2 * s, 0.75 * s, 0.22 * s, 0.32 * s, 0.05); }
+  if (seed % 3 === 0) { g.fillStyle = ink(['#3a3530', C.ochre, '#8d3a31'][seed % 3 === 0 ? (seed >> 2) % 3 : 0]); D.rect(g, 0.12 * s, 0.75 * s, 0.26 * s, 0.32 * s, 0.05); }
   if (sari) { g.fillStyle = ink(P2.shade(shirt, -0.25), 'print'); D.poly(g, [[-0.22 * s, 1.3 * s], [0.0, 1.32 * s], [0.25 * s, 0.4 * s], [0.15 * s, 0.35 * s]]); }
 }, { w: 0.9, h: 1.95, name: 'person' });
-const bench = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3e4a52'); D.rect(g, -0.9, 0, 0.1, 0.45); D.rect(g, 0.8, 0, 0.1, 0.45); g.fillStyle = ink(C.ochre); D.rect(g, -1.0, 0.4, 2.0, 0.14, 0.03); D.rect(g, -1.0, 0.62, 2.0, 0.22, 0.03); }, { w: 2.2, h: 1.0, name: 'bench' });
+const bench = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3e4a52'); D.rect(g, -0.9, 0, 0.1, 0.45); D.rect(g, 0.8, 0, 0.1, 0.45); g.fillStyle = ink(C.ochre); D.rect(g, -1.0, 0.4, 2.0, 0.14, 0.03); D.rect(g, -1.0, 0.62, 2.0, 0.22, 0.03); D.rect(g, -0.85, 0.45, 0.1, 0.3); D.rect(g, 0.75, 0.45, 0.1, 0.3); }, { w: 2.2, h: 1.0, name: 'bench' });
 // a station board: yellow, black lettering on two legs (Central in Tamil, Hindi and English; the other stops are
 // the site's sections, with a small second line)
 const stationBoard = ({ name, sub = null, scripts = null }) => {
@@ -478,44 +478,63 @@ const bufferStop = () => P2.drawnPiece((g, ink) => {
   g.fillStyle = ink('#c8452d'); D.rect(g, -1.3, 0.8, 2.6, 0.42, 0.06);
   g.fillStyle = ink(C.cream, 'print'); for (let k = 0; k < 4; k++) D.poly(g, [[-1.15 + k * 0.62, 0.8], [-0.85 + k * 0.62, 0.8], [-0.6 + k * 0.62, 1.22], [-0.9 + k * 0.62, 1.22]]);
 }, { w: 2.8, h: 1.4, name: 'buffer' });
-// ---- 3. the train: a paper bullet train, white with a teal stripe; each car carries the letter "a" in two scripts ------
+// ---- 3. the train: a paper bullet train, white with a teal band. Every car is one cross-section, folded along its
+// length (a side, a chamfer, a roof, a chamfer, a far side) and closed by two end cards; the lead car's nose is the same
+// section lofted down to a closed tip, cut as triangles the way a paper model's nose is. Each car carries the letter
+// "a" in two scripts.
 const LETTERS = [['அ', 'Tamil'], ['अ', 'Hindi'], ['అ', 'Telugu'], ['ಅ', 'Kannada'], ['അ', 'Malayalam'], ['অ', 'Bengali'], ['અ', 'Gujarati'], ['ਅ', 'Punjabi'], ['ଅ', 'Odia']];
-const CAR = { w: 6.4, d: 2.1, wallH: 1.95, roofH: 0.3, gap: 0.28 };
-const NOSE = { L: 4.2, tip: 0.55 };
+const CAR = { w: 6.4, d: 2.1, yb: 0.16, h: 2.3, gap: 0.12 };
+const NOSE = { L: 4.6 };
 const WHEEL_R = 0.3;
-// the car side: a skirt, the stripe, a ribbon of windows, two doors, the script roundels
-const carSide = (letters, { lead = false } = {}) => (P) => {
-  const { box } = P, W = box.w;
-  P.gradient('#f8f7f2', '#e2dfd6', 0.6); P.felt(0.3);
-  P.layer(P2.shape.rect(W + 0.2, 0.42), '#9c9a94', { lip: 0.4 });                                          // the skirt
-  P.layer(P2.shape.rect(W + 0.2, 0.3).map(([a, b]) => [a, b + 0.55]), C.stripe, { lip: 0.7 });            // the stripe
-  P.layer(P2.shape.rect(W + 0.2, 0.06).map(([a, b]) => [a, b + 0.9]), C.gold, { lip: 0.4 });
-  const wins = []; for (let u = box.x0 + 0.5; u < box.x1 - 0.5; u += 0.62) if (Math.abs(u - (box.x0 + 0.85)) > 0.5 && Math.abs(u - (box.x1 - 0.85)) > 0.5 && !(letters.length && Math.abs(u) < 1.1)) wins.push(u);
-  P.layer((g) => { for (const u of wins) g.fillRect(u - 0.22, 1.12, 0.44, 0.42); }, C.glassD, { lip: 0.2, shadow: 0.6 });
-  P.glow((g) => { for (const u of wins) g.fillRect(u - 0.18, 1.16, 0.36, 0.34); });
-  if (!lead) for (const sx of [-1, 1]) P.layer(P2.shape.rect(0.55, 1.3).map(([a, b]) => [a + sx * (W / 2 - 0.85), b + 0.45]), '#d8d5cc', { lip: 0.5 });   // doors
+const V3 = (x, y, z) => new H.THREE.Vector3(x, y, z);
+// the cross-section: near bottom, near band top, near shoulder, roof edge near | roof edge far, far shoulder, far band, far bottom
+// (z from the near face 0 to the far face -d; hw = half width, h = roof height, yb = the underside)
+function section(hw, h, yb) {
+  const zc = -CAR.d / 2, y1 = yb + 0.34 * (h - yb), y2 = yb + 0.78 * (h - yb);
+  return [[zc + hw, yb], [zc + hw, y1], [zc + hw, y2], [zc + hw * 0.5, h], [zc - hw * 0.5, h], [zc - hw, y2], [zc - hw, y1], [zc - hw, yb]];
+}
+const SEC0 = section(CAR.d / 2, CAR.h, CAR.yb);
+// a flat card through 3 or 4 points in space (planar), its printed face toward `out` (a point outside the body)
+function polyCard(pts, paint, { out = null, ppu = 44, seed = 1, crease = null } = {}) {
+  let P = pts.map((p) => p.clone());
+  const n0 = new H.THREE.Vector3().subVectors(P[1], P[0]).cross(new H.THREE.Vector3().subVectors(P[2], P[0])).normalize();
+  if (out) { const c = P.reduce((a, p) => a.add(p), V3(0, 0, 0)).multiplyScalar(1 / P.length); if (n0.dot(new H.THREE.Vector3().subVectors(out, c)) < 0) P = [P[0], ...P.slice(1).reverse()]; }
+  const A = P[0], e1 = new H.THREE.Vector3().subVectors(P[1], A).normalize();
+  const n = new H.THREE.Vector3().subVectors(P[1], A).cross(new H.THREE.Vector3().subVectors(P[2], A)).normalize(), e2 = new H.THREE.Vector3().crossVectors(n, e1);
+  const flat = P.map((p) => { const d = new H.THREE.Vector3().subVectors(p, A); return [d.dot(e1), d.dot(e2)]; });
+  // crease: a facet folded from the same sheet as its neighbours: no printed cut edge, a pale fold line instead of a dark one
+  const card = makeCard(flat, { paint, paper: H.paper, thickness: 0.035, edgeWidth: crease ? 0 : 0.03, ...(crease ? { edgeColor: crease, effects: 0 } : {}), pxPerUnit: ppu, seed, folds: [], back: 'kraft', contact: { amount: 0, height: 0.01 } });
+  card.quaternion.setFromRotationMatrix(new H.THREE.Matrix4().makeBasis(e1, e2, n)); card.position.copy(A);
+  return card;
+}
+// prints
+const WHITE = '#f6f5f0', WHITE_D = '#dcdad2';
+const skin = (c0 = WHITE, c1 = WHITE_D) => (P) => { P.gradient(c0, c1, 0.6); P.felt(0.25); P.innerShade('#55534d', { alpha: 0.18, blurPx: 6 }); };
+const bandPaint = (P) => { P.gradient(P2.shade(C.stripe, 0.08), P2.shade(C.stripe, -0.1), 0.6); P.felt(0.25); P.innerShade('#0d2a2e', { alpha: 0.25, blurPx: 6 }); };
+const flatPaint = (col) => (P) => { P.fill(col); P.felt(0.25); };
+const glassPaint = (P) => { P.gradient('#3a4a58', '#1d252e', 0.4); P.draw((g) => { g.fillStyle = 'rgba(220,235,240,.18)'; const b = P.box; g.beginPath(); g.moveTo(b.x0 + b.w * 0.2, b.y0); g.lineTo(b.x0 + b.w * 0.42, b.y0); g.lineTo(b.x0 + b.w * 0.3, b.y1); g.lineTo(b.x0 + b.w * 0.1, b.y1); g.fill(); }); P.glow((g) => { g.fillStyle = '#404040'; g.fillRect(P.box.x0, P.box.y0, P.box.w, P.box.h); }); };
+// the car side: skirt, the teal band with a gold line, a ribbon of windows, doors, the script roundels (card coords from yb)
+const SIDE_H = SEC0[2][1] - CAR.yb, BAND = SEC0[1][1] - CAR.yb;
+const carSide = (letters, w) => (P) => {
+  const { box } = P;
+  P.gradient(WHITE, WHITE_D, 0.6); P.felt(0.25);
+  P.layer(P2.shape.rect(w + 0.2, 0.26), '#8d8b85', { lip: 0.3 });
+  P.layer(P2.shape.rect(w + 0.2, BAND - 0.26).map(([a, b]) => [a, b + 0.26]), C.stripe, { lip: 0.6 });
+  P.layer(P2.shape.rect(w + 0.2, 0.05).map(([a, b]) => [a, b + BAND + 0.04]), C.gold, { lip: 0.3 });
+  const wy = BAND + 0.2, wh = SIDE_H - BAND - 0.38, wins = [];
+  for (let u = box.x0 + 0.5; u < box.x1 - 0.4; u += 0.42) if (Math.abs(u - (box.x0 + 0.75)) > 0.45 && Math.abs(u - (box.x1 - 0.75)) > 0.45 && !(letters.length && Math.abs(u) < 0.95)) wins.push(u);
+  P.layer((g) => { for (const u of wins) { g.beginPath(); g.roundRect ? g.roundRect(u - 0.14, wy, 0.28, wh, 0.07) : g.rect(u - 0.14, wy, 0.28, wh); g.fill(); } }, '#34414e', { lip: 0.2, shadow: 0.5 });
+  P.glow((g) => { for (const u of wins) g.fillRect(u - 0.11, wy + 0.04, 0.22, wh - 0.08); });
+  for (const sx of [-1, 1]) P.layer(P2.shape.rect(0.5, SIDE_H - 0.42).map(([a, b]) => [a + sx * (w / 2 - 0.75), b + 0.3]), '#e4e2db', { lip: 0.5, shadow: 0.5 });
+  for (const sx of [-1, 1]) P.draw((g) => { g.fillStyle = 'rgba(70,70,66,.35)'; g.fillRect(sx * (w / 2 - 0.75) - 0.02, 0.32, 0.04, SIDE_H - 0.46); });
   letters.forEach(([ch], i) => {
-    const cx = letters.length === 1 ? 0 : (i ? 1 : -1) * 0.5, cy = 1.33;
-    P.layer((g) => { g.beginPath(); g.arc(cx, cy, 0.3, 0, 7); g.fill(); }, C.stripe, { lip: 0.8, shadow: 0.8 });
-    P.text(ch, cx, cy - 0.02, { size: 0.36, font: SCRIPT_STACK, weight: 700, color: '#f8f4e8' });
+    const cx = (i ? 1 : -1) * 0.42, cy = wy + wh / 2;
+    P.layer((g) => { g.beginPath(); g.arc(cx, cy, 0.28, 0, 7); g.fill(); }, C.stripe, { lip: 0.7, shadow: 0.7 });
+    P.text(ch, cx, cy - 0.02, { size: 0.34, font: SCRIPT_STACK, weight: 700, color: '#f8f4e8' });
   });
-  P.innerShade('#5a5a58', { alpha: 0.25, blurPx: 8 });
+  P.innerShade('#55534d', { alpha: 0.2, blurPx: 8 });
 };
-const carEnd = (P) => { P.gradient('#efede6', '#cfccc3', 0.6); P.felt(0.3); P.layer(P2.shape.rect(P.box.w + 0.2, 0.42).map(([a, b]) => [a + P.box.x0 + P.box.w / 2, b]), '#9c9a94', { lip: 0.4 }); P.layer(P2.shape.rect(P.box.w + 0.2, 0.3).map(([a, b]) => [a + P.box.x0 + P.box.w / 2, b + 0.55]), C.stripe, { lip: 0.6 }); P.innerShade('#5a5a58', { alpha: 0.25, blurPx: 8 }); };
-const carRoof = (P) => { P.gradient('#efede6', '#cbc8c0', 0.5); P.felt(0.3); P.marks('stripe', { color: '#bdb9b0', alpha: 0.3, size: 0.05 }); P.innerShade('#4a4a48', { alpha: 0.2, blurPx: 6 }); };
-// the nose, seen from the side: the roof line falls in one long curve to a rounded tip
-const NOSE_TOP = (u) => NOSE.tip + (CAR.wallH + 0.12 - NOSE.tip) * Math.pow(1 - Math.pow(u, 1.6), 1.25);
-const nosePts = (() => { const p = [[0, 0]]; for (let i = 0; i <= 24; i++) { const u = i / 24; p.push([u * NOSE.L * 0.96, 0.12 * u]); } for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI; p.push([NOSE.L * 0.96 + Math.cos(a) * 0.22, 0.12 + (NOSE.tip - 0.12) / 2 + Math.sin(a) * ((NOSE.tip - 0.12) / 2)]); } for (let i = 24; i >= 0; i--) { const u = i / 24; p.push([u * NOSE.L * 0.96, NOSE_TOP(u)]); } return p; })();
-const noseSide = (P) => {
-  P.gradient('#f8f7f2', '#dedbd2', 0.6); P.felt(0.3);
-  P.layer((g) => { g.beginPath(); g.moveTo(0, 0.55); g.lineTo(0, 0.85); for (let i = 0; i <= 20; i++) { const u = i / 20; g.lineTo(u * NOSE.L * 0.98, 0.85 - u * 0.5); } g.lineTo(NOSE.L, 0.2); for (let i = 20; i >= 0; i--) { const u = i / 20; g.lineTo(u * NOSE.L * 0.96, 0.55 - u * 0.42); } g.closePath(); g.fill(); }, C.stripe, { lip: 0.7 });
-  P.layer((g) => { g.beginPath(); g.moveTo(0.15, 1.2); g.lineTo(1.55, 1.15); g.lineTo(1.05, 1.62); g.lineTo(0.15, 1.82); g.closePath(); g.fill(); }, C.glassD, { lip: 0.3, shadow: 0.6 });   // the cab window
-  P.layer((g) => { g.beginPath(); g.ellipse(NOSE.L * 0.84, 0.38, 0.18, 0.07, -0.2, 0, 7); g.fill(); }, '#fff3c8', { lip: 0.4 });     // the headlight
-  P.glow((g) => { g.beginPath(); g.ellipse(NOSE.L * 0.84, 0.38, 0.16, 0.06, -0.2, 0, 7); g.fill(); });
-  P.innerShade('#5a5a58', { alpha: 0.25, blurPx: 8 });
-};
-const noseTopPlain = (P) => { P.gradient('#f4f2ec', '#d6d3ca', 0); P.felt(0.3); P.innerShade('#4a4a48', { alpha: 0.2, blurPx: 6 }); };
-const noseTop = (P) => { P.gradient('#f4f2ec', '#d6d3ca', 0); P.felt(0.3); P.layer((g) => { g.beginPath(); g.moveTo(0.05, -0.55); g.lineTo(1.4, -0.4); g.lineTo(1.4, 0.4); g.lineTo(0.05, 0.55); g.closePath(); g.fill(); }, C.glassD, { lip: 0.3, shadow: 0.5 }); P.innerShade('#4a4a48', { alpha: 0.2, blurPx: 6 }); };
+const endPaint = (P) => { P.gradient('#ecebe5', '#c9c6bd', 0.6); P.felt(0.25); P.layer((g) => { const b = P.box, cx = b.x0 + b.w / 2; g.beginPath(); g.roundRect ? g.roundRect(cx - 0.42, b.y0 + 0.2, 0.84, b.h * 0.75, 0.2) : g.rect(cx - 0.42, b.y0 + 0.2, 0.84, b.h * 0.75); g.fill(); }, '#3a3836', { lip: 0.3 }); };
 const wheelPaint = (P) => {
   P.fill('#3a3634'); P.felt(0.3);
   P.layer((g) => { g.beginPath(); g.arc(0, 0, WHEEL_R * 0.76, 0, 7); g.fill(); }, '#5a5654', { lip: 0.6 });
@@ -523,41 +542,71 @@ const wheelPaint = (P) => {
   P.layer((g) => { g.beginPath(); g.arc(0, 0, 0.07, 0, 7); g.fill(); }, '#d8c49c', { lip: 0.6, shadow: 0.8 });
 };
 const wheelPts = P2.shape.ngon(16, WHEEL_R);
-function trainCar(i) {
-  const lead = i === 0, w = lead ? 4.6 : CAR.w;
-  const letters = lead ? [] : LETTERS.slice((i - 1) * 2, (i - 1) * 2 + 2);
-  const node = boxFold({ w, d: CAR.d, wallH: CAR.wallH, roofH: CAR.roofH, overhang: 0.04, paper: H.paper, seed: 500 + i * 13,
-    paints: { front: carSide(letters, { lead }), gable: carEnd, roof: carRoof }, print: { pxPerUnit: 56, effects: 1 } });
-  const wheels = [];
-  for (const wx of [-w / 2 + 0.7, -w / 2 + 1.35, w / 2 - 1.35, w / 2 - 0.7]) {
-    const pin = new H.THREE.Group(); pin.position.set(wx, WHEEL_R * 0.8, 0.12);
-    const disc = makeCard(wheelPts, { paint: wheelPaint, paper: H.paper, thickness: 0.05, edgeWidth: 0.035, pxPerUnit: 90, folds: [], seed: 900 + wheels.length + i * 7, back: 'kraft', contact: { amount: 0, height: 0.01 } });
-    pin.add(disc); node.userData.parts.front.add(pin); wheels.push(pin);
+// the body of a car: x from -w/2 to w/2; the near side is one printed card, the rest folded skin
+function carBody(node, w, letters, seed, { front = true, back = true } = {}) {
+  const S = SEC0, c0 = V3(0, CAR.h * 0.5, -CAR.d / 2);
+  const side = makeCard(P2.shape.rect(w, SIDE_H), { paint: carSide(letters, w), paper: H.paper, thickness: 0.04, edgeWidth: 0.035, pxPerUnit: 60, seed, folds: ['top'], back: 'kraft' });
+  side.position.set(0, CAR.yb, 0); node.add(side);
+  const outAt = (p) => p.clone().sub(c0).multiplyScalar(3).add(c0);
+  for (let i = 2; i < S.length - 1; i++) {   // chamfer, roof, chamfer, far side (upper and lower)
+    const [za, ya] = S[i], [zb, yb] = S[i + 1];
+    const quad = [V3(-w / 2, ya, za), V3(w / 2, ya, za), V3(w / 2, yb, zb), V3(-w / 2, yb, zb)];
+    node.add(polyCard(quad, i >= 6 ? flatPaint(C.stripe) : flatPaint(i === 3 ? '#f2f0ea' : WHITE), { out: outAt(V3(0, (ya + yb) / 2, (za + zb) / 2)), ppu: i <= 4 ? 30 : 16, seed: seed + i, crease: i >= 6 ? P2.shade(C.stripe, -0.1) : '#d6d3ca' }));
   }
+  for (const [sx, on] of [[1, front], [-1, back]]) if (on) node.add(polyCard(S.map(([z, y]) => V3(sx * w / 2, y, z)), endPaint, { out: V3(sx * (w / 2 + 5), CAR.h / 2, -CAR.d / 2), ppu: 30, seed: seed + 20 + sx }));
+  const wheels = [];
+  for (const wx of [-w / 2 + 0.75, -w / 2 + 1.4, w / 2 - 1.4, w / 2 - 0.75]) {
+    const pin = new H.THREE.Group(); pin.position.set(wx, WHEEL_R * 0.95, 0.06);
+    pin.add(makeCard(wheelPts, { paint: wheelPaint, paper: H.paper, thickness: 0.05, edgeWidth: 0.035, pxPerUnit: 90, folds: [], seed: seed + 40 + wheels.length, back: 'kraft', contact: { amount: 0, height: 0.01 } }));
+    node.add(pin); wheels.push(pin);
+  }
+  return wheels;
+}
+// the nose: the section lofted from the cab (u = 0) to the tip (u = 1): lower, narrower, the underside rising
+const NOSE_U = [0, 0.2, 0.4, 0.58, 0.74, 0.87, 1];
+const noseH = (u) => 0.62 + (CAR.h - 0.62) * Math.pow(1 - Math.pow(u, 1.7), 1.3);
+const noseHW = (u) => CAR.d / 2 * (1 - 0.42 * Math.pow(u, 1.6));
+const noseYB = (u) => CAR.yb + 0.16 * Math.pow(u, 2);
+function noseBody(node, x0, seed) {
+  const secs = NOSE_U.map((u) => section(noseHW(u), noseH(u), noseYB(u)).map(([z, y]) => V3(x0 + u * NOSE.L, y, z)));
+  const centre = (u) => V3(x0 + u * NOSE.L, noseH(u) * 0.45, -CAR.d / 2);
+  let k = 0;
+  for (let s = 0; s < secs.length - 1; s++) {
+    const a = secs[s], b = secs[s + 1], um = (NOSE_U[s] + NOSE_U[s + 1]) / 2;
+    for (let i = 0; i < a.length - 1; i++) {
+      // which print: the band low on the sides, the windscreen on the near shoulder and roof by the cab, white skin elsewhere
+      const band = i === 0 || i === a.length - 2, wind = (i === 2 || i === 3) && um > 0.12 && um < 0.42, paint = band ? flatPaint(C.stripe) : wind ? glassPaint : flatPaint(i === 3 ? '#f2f0ea' : WHITE), crease = band ? P2.shade(C.stripe, -0.1) : wind ? '#2a333c' : '#d6d3ca';
+      const mid = a[i].clone().add(a[i + 1]).add(b[i]).add(b[i + 1]).multiplyScalar(0.25), cc = centre(um), out = mid.clone().sub(cc).multiplyScalar(4).add(cc);
+      const ppu = i < 4 ? 40 : 16;
+      node.add(polyCard([a[i], b[i], b[i + 1]], paint, { out, ppu, seed: seed + k++, crease }));
+      node.add(polyCard([a[i], b[i + 1], a[i + 1]], paint, { out, ppu, seed: seed + k++, crease }));
+    }
+  }
+  // the tip: the last section, closed, with a lamp
+  const tip = secs[secs.length - 1];
+  node.add(polyCard(tip, (P) => { skin('#f3f1eb', '#d5d2c9')(P); const b = P.box; P.layer((g) => { g.beginPath(); g.ellipse(b.x0 + b.w * 0.5, b.y0 + b.h * 0.42, b.w * 0.22, b.h * 0.12, 0, 0, 7); g.fill(); }, '#fff1c4', { lip: 0.4 }); P.glow((g) => { g.beginPath(); g.ellipse(b.x0 + b.w * 0.5, b.y0 + b.h * 0.42, b.w * 0.2, b.h * 0.1, 0, 0, 7); g.fill(); }); }, { out: V3(x0 + NOSE.L + 5, 0.4, -CAR.d / 2), ppu: 60, seed: seed + k++ }));
+  // a headlight on the near flank, low by the tip
+  const hl = makeCard(P2.shape.ngon(10, 0.11), { paint: (P) => { P.fill('#fff1c4'); P.glow((g) => { g.beginPath(); g.arc(0, 0, 0.1, 0, 7); g.fill(); }); }, paper: H.paper, thickness: 0.02, edgeWidth: 0.02, pxPerUnit: 80, folds: [], seed: seed + 99 });
+  const u = 0.86, n = noseHW(u); hl.position.set(x0 + u * NOSE.L, noseYB(u) + 0.5 * (noseH(u) - noseYB(u)) * 0.34, -CAR.d / 2 + n + 0.03); hl.rotation.y = -0.35; node.add(hl);
+}
+function trainCar(i) {
+  const lead = i === 0, w = lead ? 4.4 : CAR.w;
+  const letters = lead ? [] : LETTERS.slice((i - 1) * 2, (i - 1) * 2 + 2);
+  const node = new H.THREE.Group();
+  const wheels = carBody(node, w, letters, 500 + i * 61, { front: !lead });
   if (lead) {
-    // the nose: a side card on the near face, its twin on the far face, and two top panels along the falling roof line
-    const side = makeCard(nosePts, { paint: noseSide, paper: H.paper, thickness: 0.06, edgeWidth: 0.04, pxPerUnit: 60, seed: 951, folds: [] });
-    side.position.set(w / 2, 0, 0); node.add(side);
-    const far = makeCard(nosePts, { paint: (P) => { P.gradient('#ecebe5', '#cfccc3', 0.6); }, paper: H.paper, thickness: 0.06, edgeWidth: 0.04, pxPerUnit: 30, seed: 953, folds: [] });
-    far.position.set(w / 2, 0, -CAR.d); node.add(far);
-    const seg = (u0, u1, k0, k1, seed, paint = noseTopPlain) => {
-      const xa = u0 * NOSE.L * 0.96, xb = u1 * NOSE.L * 0.96, ya = NOSE_TOP(u0), yb = NOSE_TOP(u1), S = Math.hypot(xb - xa, yb - ya), hw0 = CAR.d / 2 * k0, hw1 = CAR.d / 2 * k1;
-      const card = makeCard([[0, -hw0], [S, -hw1], [S, hw1], [0, hw0]], { paint, paper: H.paper, thickness: 0.05, edgeWidth: 0.04, pxPerUnit: 50, seed, folds: [] });
-      card.rotation.x = -Math.PI / 2;
-      const pv = new H.THREE.Group(); pv.position.set(w / 2 + xa, ya, -CAR.d / 2); pv.rotation.z = -Math.atan2(ya - yb, xb - xa); pv.add(card); node.add(pv);
-    };
-    seg(0, 0.5, 1, 0.92, 955); seg(0.5, 0.86, 0.92, 0.62, 957, noseTop); seg(0.86, 1.0, 0.62, 0.3, 959);
+    noseBody(node, w / 2, 700);
     const panto = makeCard(P2.fromDrawing((g) => { D.poly(g, [[-0.05, 0], [0.05, 0], [0.6, 0.36], [0.05, 0.72], [-0.05, 0.72], [-0.6, 0.36]]); D.rect(g, -0.75, 0.68, 1.5, 0.08); }, { w: 1.6, h: 0.8, name: 'pantograph' }),
       { paint: (P) => { P.fill('#5a5654'); }, paper: H.paper, thickness: 0.05, edgeWidth: 0.03, pxPerUnit: 70, seed: 977 });
-    panto.position.x = -0.8; node.userData.ridge.add(panto);
+    panto.position.set(-0.6, CAR.h - 0.02, -CAR.d / 2); node.add(panto);
   }
-  const h = H.popup(null, null, { node, height: CAR.wallH + CAR.roofH, x: RIDE.x0 - i * 7, z: trackZ(RIDE.x0), yaw: 0, level: true });
+  const h = H.popup(null, null, { node, height: CAR.h, x: RIDE.x0 - i * 7, z: trackZ(RIDE.x0), yaw: 0, level: true });
   H.glowing(h.group);
   return { h, w, wheels, offset: 0 };
 }
 const train = [0, 1, 2, 3, 4, 5].map(trainCar);
 { let off = 0; train.forEach((c, i) => { if (i) off += train[i - 1].w / 2 + CAR.gap + c.w / 2; c.offset = off; }); }
-const LOCO_HALF = train[0].w / 2 + NOSE.L;   // the nose is the front of the train
+const LOCO_HALF = train[0].w / 2 + NOSE.L;   // the tip of the nose is the front of the train
 function placeTrain(noseX) {
   for (const c of train) {
     const cx = noseX - LOCO_HALF - c.offset, s = trackSlope(cx), n = Math.hypot(1, s), z = trackZ(cx);
@@ -678,17 +727,19 @@ function buildWorld() {
   const COLS = [[C.rose, C.teal], [C.mint, C.coral], [C.butter, C.navy], [C.lilac, C.ochre], ['#f0d9c4', C.teal], ['#cfe0e6', C.coral]];
   const GEST = ['arch', 'columns', 'oculus', 'triangle', 'arch', 'oculus'], TOPS = ['pediment', null, 'half', 'step', null, 'ball'];
   let bi = 0;
-  for (const [dMin, dMax, hMin, hMax, gapMin, gapMax] of [[8.4, 9.4, 3.6, 6.5, 5, 9], [13.6, 16.2, 6.5, 11, 6, 11]]) {
+  const marks = blocked.slice();   // the landmarks so far: the rows keep clear of them, and of water, roads and stations
+  const free = (x, z, m) => Math.abs(z - trackZ(x)) > 3.3 + m && !inWater(x, z, m * 0.5) && !onRoad(x, z, m * 0.5) && !nearStation(x, z) && !inPlaza(x, z) && marks.every(([bx, bz, r]) => Math.hypot(x - bx, z - bz) > r + m);
+  for (const [dMin, dMax, hMin, hMax, gapMin, gapMax] of [[8.4, 9.4, 3.6, 6.5, 1.5, 4.5], [13.6, 15.6, 6.5, 11, 1.2, 4], [20.2, 21.6, 9, 14, 1.5, 4.5]]) {
     for (let x = -38; x < X1 - 8;) {
       const w = between(5.5, 9), d = between(dMin, dMax), x0 = x + w / 2, z = behind(x0, d);
-      if (!seaside(x0) && !(x0 > HARBOUR.x0 - 26 && x0 < HARBOUR.x1 + 4) && keep(x0, z - 2, 2.5) && keep(x0 - w / 2 + 0.5, z, 0) && keep(x0 + w / 2 - 0.5, z, 0)) {
+      if (!seaside(x0) && !(x0 > HARBOUR.x0 - 26 && x0 < HARBOUR.x1 + 4) && free(x0, z - 2, 1.5) && free(x0 - w / 2 + 0.5, z, 0) && free(x0 + w / 2 - 0.5, z, 0)) {
         const [col, accent] = COLS[bi % COLS.length], o = { w, wallH: between(hMin, hMax), d: 4, col, accent, gesture: GEST[bi % GEST.length], topper: TOPS[(bi * 5) % TOPS.length], stripes: bi % 3 === 1, seed: 800 + bi };
         block(x0, z - 2, w * 0.55); at(x0 - w, () => pomo(x0, z, o)); bi++;
       }
       x += w + between(gapMin, gapMax);
     }
   }
-  for (let x = -30, k = 0; x < SEA.x0 - 12; x += between(30, 38), k++) { const z = behind(x, between(21.5, 24)), o = { w: between(24, 30), h: between(13, 21), seed: 40 + k }; at(x - 20, () => skyline(x, z, o)); }
+  for (let x = -30, k = 0; x < SEA.x0 - 12; x += between(24, 30), k++) { if (x > HARBOUR.x0 - 14 && x < HARBOUR.x1 + 14) continue; const z = behind(x, between(25.5, 28)), o = { w: between(22, 28), h: between(14, 22), seed: 40 + k }; at(x - 20, () => skyline(x, z, o)); }
 
   // ---- street trees in rows along the avenues, planters and lamps, a few low pieces by the line
   const lazy = (pieces, cross = false) => pieces.map(([pts, paint]) => ({ pts, paint, cross, m: null }));
@@ -724,7 +775,7 @@ function buildWorld() {
       const [col, accent] = COLS[(k + 3) % COLS.length], o = { w, wallH: between(2.2, 3.2), d: 3, col, accent, gesture: ['arch', 'triangle', 'oculus'][k % 3], floors: 1, topper: k % 3 === 2 ? 'half' : null, seed: 900 + k };
       block(x0, z - 1.5, w * 0.55); at(x0 - w, () => pomo(x0, z, o));
     }
-    x += w + between(9, 15);
+    x += w + between(3, 7);
   }
   // people: commuters on every platform, passers-by on the pavements, benches to sit on
   const folk = lazy(Array.from({ length: 10 }, (_, k) => person(k)));
@@ -753,7 +804,7 @@ const Q = new URLSearchParams(location.search);
 const fire = (name, detail) => dispatchEvent(new CustomEvent(name, { detail }));
 // a train's speed profile: pull away, cruise, brake (a trapezoid; position is its integral)
 function trapezoid(t, a = 0.34) { const v = 1 / (1 - a); if (t <= 0) return 0; if (t >= 1) return 1; if (t < a) return 0.5 * v / a * t * t; if (t > 1 - a) { const u = 1 - t; return 1 - 0.5 * v / a * u * u; } return 0.5 * v * a + v * (t - a); }
-const ride = { k: 0, nose: STOP_NOSE(0), from: 0, to: 0, t: 0, dur: 0, moving: false, cam: null, clock: 0, timers: [], arriveAfterOpen: true, speed: 0, green: null };
+const ride = { k: 0, nose: STOP_NOSE(0), from: 0, to: 0, t: 0, dur: 0, moving: false, cam: null, clock: 0, timers: [], arriveAfterOpen: true, speed: 0, green: null, zoom: 0 };
 let opened = false;
 const later = (dt, fn) => ride.timers.push([ride.clock + dt, fn]);
 const meshWith = (h, mat) => { let m = null; h.group.traverse((o) => { if (o.isMesh && o.material === mat) m = o; }); return m; };
@@ -774,7 +825,7 @@ function arrive() {
 function go(k, { instant = false } = {}) {
   k = Math.max(0, Math.min(STOPS.length - 1, k | 0));
   const to = STOP_NOSE(k), first = !opened, leaving = ride.k;
-  buildUpTo(Math.max(to, ride.nose) + 60);
+  buildUpTo(Math.max(to, ride.nose) + 85);
   if (!first && to !== ride.nose) unflip(leaving);
   ride.k = k;
   if (instant || reduce || first) {
@@ -791,6 +842,7 @@ window.__ride = { go, get k() { return ride.k; }, get moving() { return ride.mov
 if (Q.has('stop')) go(Number(Q.get('stop')), { instant: true });
 const camAt = new H.THREE.Vector3();
 let moodAt = -1;
+const DAY_M = { glow: 0.0 }, GOLD_M = { ...MOODS.golden, glow: 0.12 }, DUSK_M = { ...MOODS.dusk, glow: 1.25 };   // windows dark by day, lit at dusk
 if (flags.TEST) { placeTrain(ride.nose); H.cue(0.3, () => H.setOpen(true)); }
 else H.setCameraController((t, dt, ctx) => {
   ride.clock += dt;
@@ -807,15 +859,21 @@ else H.setCameraController((t, dt, ctx) => {
   pigeonHome.set(ride.nose, 0, trackZ(ride.nose));
   // morning at Central, gold by the harbour, dusk at the end of the line
   const p = Math.max(0, Math.min(1, (ride.nose - STOP_NOSE(0)) / span));
-  if (Math.abs(p - moodAt) > 0.002) { moodAt = p; if (p < 0.55) H.mixMood('day', 'golden', p / 0.55); else H.mixMood('golden', 'dusk', (p - 0.55) / 0.45); }
-  // the camera follows a beat behind: the train visibly pulls away, then brakes back into its place in frame
+  if (Math.abs(p - moodAt) > 0.002) { moodAt = p; if (p < 0.55) H.mixMood(DAY_M, GOLD_M, p / 0.55); else H.mixMood(GOLD_M, DUSK_M, (p - 0.55) / 0.45); }
+  // the camera follows a beat behind: the train visibly pulls away, then brakes back into its place in frame. On the
+  // way it rises and pulls back to show the city, and comes down again as the train brakes for the next station
   const tall = ctx.frame.aspect < 1, lead = tall ? -2 : 5, want = ride.nose + lead, tau = tall ? 0.15 : 0.4;
   ride.cam = ride.cam === null || reduce || dt === 0 ? want : ride.cam + (want - ride.cam) * (1 - Math.exp(-dt / tau));
-  ctx.target.set(ride.cam, 1.2, trackZ(ride.cam) + (tall ? 3.2 : -2.2));
-  const pitch = H.THREE.MathUtils.degToRad(43), yaw = H.THREE.MathUtils.degToRad(-6), dist = ctx.view.dist * (tall ? 0.82 : 1);
+  let zt = 0; if (ride.moving && !reduce) { const e = Math.max(0, Math.min(1, ride.t / 0.22, (1 - ride.t) / 0.3)); zt = e * e * (3 - 2 * e); }
+  ride.zoom = dt === 0 ? zt : ride.zoom + (zt - ride.zoom) * (1 - Math.exp(-dt / 0.35));
+  const Z = ride.zoom;
+  ctx.target.set(ride.cam, 1.2, trackZ(ride.cam) + (tall ? 6.2 + 1.5 * Z : -2.2 - 3.5 * Z));
+  const pitch = H.THREE.MathUtils.degToRad(43 + 8 * Z), yaw = H.THREE.MathUtils.degToRad(-6), dist = ctx.view.dist * (tall ? 0.82 : 1) * (1 + 0.65 * Z);
   ctx.camera.position.set(ctx.target.x + Math.sin(yaw) * Math.cos(pitch) * dist, ctx.target.y + Math.sin(pitch) * dist, ctx.target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+  const CLOSE = Q.get('closeup');   // a look at the train up close, for checking the model (not linked anywhere)
+  if (CLOSE !== null) { const [yd, pd, dd, dx] = [[-6, 30, 16, -4], [35, 25, 12, -2], [-40, 35, 12, -8], [0, 70, 14, -6]][+CLOSE || 0]; const y = H.THREE.MathUtils.degToRad(yd), pt = H.THREE.MathUtils.degToRad(pd); ctx.target.set(ride.nose + dx, 1, trackZ(ride.nose + dx)); ctx.camera.position.set(ctx.target.x + Math.sin(y) * Math.cos(pt) * dd, ctx.target.y + Math.sin(pt) * dd, ctx.target.z + Math.cos(y) * Math.cos(pt) * dd); }
   ctx.camera.lookAt(ctx.target);
-  const fx = ride.nose - 3.5; ctx.setFocus(fx, 1.4, trackZ(fx));
+  const fx = CLOSE !== null ? ctx.target.x : ride.nose - 3.5; ctx.setFocus(fx, 1.4, trackZ(fx));
   if (camAt.distanceTo(ctx.target) > 0.5) { camAt.copy(ctx.target); ctx.fitShadow(ctx.lights, ctx.target); }
 });
 // rising: pieces lie flat on the print until the ride brings them near the frame's right edge; nearest first
@@ -829,7 +887,7 @@ if (!flags.TEST) H.cue(0.35, () => {
 H.onStep(() => {
   if (!opened) return;
   if (reduce) { for (const h of reveal) if (!h._up) { h._up = true; h.reset(1); } return; }
-  const edge = (ride.cam ?? ride.nose) + REVEAL_AHEAD;
+  const edge = (ride.cam ?? ride.nose) + REVEAL_AHEAD * (1 + 0.8 * ride.zoom);
   const batch = reveal.filter((h) => !h._up && h.x < edge);
   if (!batch.length) return;
   const zs = batch.map((h) => h.z), zMax = Math.max(...zs), zMin = Math.min(...zs);
@@ -837,7 +895,7 @@ H.onStep(() => {
 });
 if (!flags.TEST) {
   buildUpTo(ride.nose + 60);
-  H.onStep(() => { const c = ride.cam ?? ride.nose; buildUpTo(c + REVEAL_AHEAD + 22); if (!ride.moving) buildSome(8); });
+  H.onStep(() => { const c = ride.cam ?? ride.nose; buildUpTo(c + REVEAL_AHEAD * (1 + 0.8 * ride.zoom) + 22); if (!ride.moving) buildSome(8); });
 }
 // the city answers the train: trees toss in its wake, pigeons take off from the piazza, the metro runs to and fro
 const flights = [];
@@ -874,6 +932,6 @@ if (!flags.TEST) {
 
 H.start();
 H.recordFlap = () => {};   // a website never sonifies scroll
-window.__train = { get noseX() { return ride.nose; }, reveal };
+window.__train = { get noseX() { return ride.nose; }, reveal, get built() { return [jobAt, jobs.length]; }, buildAll: () => buildUpTo(Infinity) };
 document.documentElement.classList.add('scene-ready');
 fire('ride:ready', { count: STOPS.length });

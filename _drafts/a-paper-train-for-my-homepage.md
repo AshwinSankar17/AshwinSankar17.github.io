@@ -10,7 +10,7 @@ Up close the city is postmodern: pastel fronts, giant arches, oversized columns,
 
 ## Everything is card
 
-Every piece in the scene is a flat sheet with a little thickness, shaped only by cutting, folding and slotting. Street trees are single cards, palms two slotted together. Buildings and train cars are folded boxes, and the train's nose is a side card and three folded top panels. Each piece carries a printed illustration with a thin dark cut edge and a pale highlight on the side that faces the light, because that edge is what makes a rendered card read as paper.
+Every piece in the scene is a flat sheet with a little thickness, shaped only by cutting, folding and slotting. Street trees are single cards, palms two slotted together. Buildings and train cars are folded boxes, and the train's nose is its cross-section lofted down to a closed tip, folded from triangles the way a paper model's nose is. Each piece carries a printed illustration with a thin dark cut edge and a pale highlight on the side that faces the light, because that edge is what makes a rendered card read as paper.
 
 The light is a single warm key from the left with a soft frontal fill, and the shadows take the colour of the ground instead of grey. A tilt-shift lens keeps the railway sharp and blurs what is near and far, the way a macro photo of a real model looks.
 
