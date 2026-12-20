@@ -80,27 +80,26 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 <nav class="route" aria-label="Stations">
   <ol>
-    <li><a href="#hello" data-k="0"><span class="dot"></span><span class="nm">Central</span></a></li>
+    <li><a href="#hello" data-k="0"><span class="dot"></span><span class="nm">About</span></a></li>
     <li><a href="#papers" data-k="1"><span class="dot"></span><span class="nm">Papers</span></a></li>
     <li><a href="#use" data-k="2"><span class="dot"></span><span class="nm">Models and data</span></a></li>
     <li><a href="#bodhan" data-k="3"><span class="dot"></span><span class="nm">Bodhan AI</span></a></li>
     <li><a href="#blog" data-k="4"><span class="dot"></span><span class="nm">Blog</span></a></li>
-    <li><a href="#contact" data-k="5"><span class="dot"></span><span class="nm">Write to me</span></a></li>
+    <li><a href="#contact" data-k="5"><span class="dot"></span><span class="nm">Contact</span></a></li>
   </ol>
 </nav>
 
 <main id="content">
   <section class="stop short" id="hello" data-k="0" aria-labelledby="hello-h">
     <h1 id="hello-h" tabindex="-1">Ashwin Sankar</h1>
-    <p class="lede">I build and evaluate speech models for Indian languages: text-to-speech, speech recognition, and the datasets under them.</p>
-    <p class="roles">MS by Research at IIT Madras. At AI4Bharat with Prof. Mitesh Khapra since 2022. Speech at Bodhan AI.</p>
-    <p>India is often called a voice-first nation: many people would rather speak to their phone than type, in one of 22 scheduled languages and many more besides. I work on making that possible.</p>
-    <p class="news"><strong>New:</strong> <a href="https://huggingface.co/bodhan-ai/indic-speak">Indic-Speak</a> is out, open-weight text-to-speech for 22 Indian languages and English. Indic-Speak v2, Clove, is in beta.</p>
-    <p><strong>Working on now:</strong> converting pretrained speech language models to take their input as a stream, so they can start before the whole input has arrived, and to generalise to sequences of any length.</p>
-    <p class="note">About the ride: the tops of the glass skyline trace the loudness of spoken words, and each car of the train carries the letter "a" in two Indian scripts.</p>
-    <p class="wait">Unfolding the city…</p>
-    <div class="stop-nav"><button class="btn primary" data-go="next">Next stop: Papers</button></div>
-    <p class="hint">Scroll, swipe or use the arrow keys to ride to the next stop.</p>
+    <p class="lede">I build and evaluate speech models for Indian languages: text-to-speech, speech recognition and the datasets behind them.</p>
+    <p class="roles">MS by Research at IIT Madras. At AI4Bharat since 2022, working with Prof. Mitesh M. Khapra. Speech team at Bodhan AI.</p>
+    <p>Many people in India would rather speak to a device than type, in one of 22 scheduled languages or hundreds of others. My work is on open speech models and data for these languages, and on evaluation that reflects how listeners actually judge speech.</p>
+    <p class="news"><strong>Latest release.</strong> <a href="https://huggingface.co/bodhan-ai/indic-speak">Indic-Speak</a>, an open-weight text-to-speech model for 22 Indian languages and English. Its successor, Indic-Speak v2 (Clove), is in beta.</p>
+    <p><strong>Current research.</strong> Adapting pretrained speech language models to consume their input as a stream, and to generalise to sequence lengths beyond those seen in training.</p>
+    <p class="wait">Loading the scene…</p>
+    <div class="stop-nav"><button class="btn primary" data-go="next">Next: Papers</button></div>
+    <p class="hint">Scroll, swipe or use the arrow keys to move between sections.</p>
   </section>
 
   <section class="stop" id="papers" data-k="1" aria-labelledby="papers-h">
@@ -108,59 +107,61 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
     <div class="plate">
       <ol class="papers" reversed>
         <li><h3><a href="https://arxiv.org/abs/2604.21481">Preferences of a Voice-First Nation: Large-Scale Pairwise Evaluation and Preference Analysis for TTS in Indian Languages</a></h3>
-          <p class="who">S. Anand, <b>A. Sankar</b>, I. Sethi, A. Pareek, K. Rajput, G. Yadav, N. Narasimhan, A. Pandya, D. Halder, M. S. U. R. Khan, P. S. V, S. Banga, M. M. Khapra</p>
+          <p class="who">S. Anand, <b>A. Sankar</b>, I. Sethi, A. Pareek, K. Rajput, G. Yadav, N. Narasimhan, A. Pandya, D. Halder, M. S. U. R. Khan, P. S., S. Banga, M. M. Khapra</p>
           <span class="venue">Interspeech 2026</span>
-          <p class="what">Over 120,000 head-to-head judgements of seven TTS systems in 10 languages, on six perceptual dimensions from intelligibility to hallucinations.</p></li>
+          <p class="what">A pairwise listening study of seven TTS systems in 10 Indian languages: more than 120,000 comparisons from over 1,900 native raters, scored on six perceptual dimensions.</p></li>
         <li><h3><a href="https://arxiv.org/abs/2505.18609">RASMALAI: Resources for Adaptive Speech Modeling in Indian Languages with Accents and Intonations</a></h3>
           <p class="who"><b>A. Sankar</b>, Y. Lacombe, S. Thomas, P. S. Varadhan, S. Gandhi, M. M. Khapra</p>
           <span class="venue">Interspeech 2025</span>
-          <p class="what">A speech corpus with rich text descriptions for 23 Indian languages and English, and Indic Parler-TTS: describe the voice you want in words.</p></li>
+          <p class="what">Over 13,000 hours of speech in 23 Indian languages and English, each utterance annotated with text descriptions of speaker, accent, emotion, style and recording conditions. Used to train Indic Parler-TTS, the first open description-guided TTS for Indian languages.</p></li>
         <li><h3><a href="https://arxiv.org/abs/2411.04699">Towards Building Large Scale Datasets and State-of-the-Art Automatic Speech Translation Systems for 14 Indian Languages</a></h3>
           <p class="who"><b>A. Sankar</b>, S. Jain, N. Narasimhan, D. Choudhary, D. Suman, M. S. U. R. Khan, A. Kunchukuttan, M. M. Khapra, R. Dabre</p>
-          <span class="venue">Preprint, 2025</span></li>
+          <span class="venue">ACL 2025, Main Conference</span>
+          <p class="what">BhasaAnuvaad, over 44,000 hours of speech translation data for 14 Indian languages, in both directions with English, and the translation models trained on it.</p></li>
         <li><h3><a href="https://arxiv.org/abs/2409.05356">IndicVoices-R: Unlocking a Massive Multilingual Multi-speaker Speech Corpus for Scaling Indian TTS</a></h3>
           <p class="who"><b>A. Sankar</b>, S. Anand, P. S. Varadhan, S. Thomas, M. Singal, S. Kumar, D. Mehendale, A. Krishana, G. Raju, M. Khapra</p>
           <span class="venue">NeurIPS 2024, Datasets and Benchmarks</span>
-          <p class="what">1,704 hours from 10,496 speakers across all 22 scheduled languages, cleaned up from ASR data until it was good enough to train TTS on.</p></li>
+          <p class="what">1,704 hours of speech from 10,496 speakers in all 22 scheduled languages, refined from an ASR corpus to TTS quality, with a benchmark for zero-, few- and many-shot speaker generalisation.</p></li>
         <li><h3><a href="https://arxiv.org/abs/2407.14056">Rasa: Building Expressive Speech Synthesis Systems for Indian Languages in Low-resource Settings</a></h3>
-          <p class="who">P. S. Varadhan, <b>A. Sankar</b>, G. Raju, M. M. Khapra</p>
+          <p class="who">P. S. Varadhan*, <b>A. Sankar*</b>, G. Raju, M. M. Khapra</p>
           <span class="venue">Interspeech 2024</span>
-          <p class="what">A fair expressive voice from one hour of neutral speech and 30 minutes per emotion, if the data is syllabically balanced.</p></li>
+          <p class="what">The first multilingual expressive TTS dataset for Indian languages, with a data recipe: one hour of neutral speech and 30 minutes of expressive speech yield a system rated Fair on MUSHRA.</p></li>
         <li><h3><a href="https://arxiv.org/abs/2407.13435">Enhancing Out-of-Vocabulary Performance of Indian TTS Systems for Practical Applications through Low-Effort Data Strategies</a></h3>
           <p class="who">S. Anand, P. S. Varadhan, <b>A. Sankar</b>, G. Raju, M. M. Khapra</p>
-          <span class="venue">Interspeech 2024</span></li>
+          <span class="venue">Interspeech 2024</span>
+          <p class="what">IndicOOV, a benchmark of out-of-vocabulary words for Hindi and Tamil, and a low-cost remedy: volunteer recordings of words with unseen character bigrams improve OOV intelligibility without degrading voice quality.</p></li>
         <li><h3><a href="https://doi.org/10.1007/978-3-031-15512-3_17">Comparative Study of Transformer Models</a></h3>
           <p class="who"><b>A. Sankar</b>, R. Dhanalakshmi</p>
           <span class="venue">Australasian Database Conference 2022</span></li>
       </ol>
     </div>
-    <p class="note" style="margin-top:.9rem">Full list on <a href="https://scholar.google.com/citations?user=aSS-6e8AAAAJ">Google Scholar</a>.</p>
-    <div class="stop-nav"><button class="btn" data-go="prev">Back to Central</button><button class="btn primary" data-go="next">Next stop: Models and data</button></div>
+    <p class="note" style="margin-top:.9rem">* Equal contribution. The complete list is on <a href="https://scholar.google.com/citations?user=aSS-6e8AAAAJ">Google Scholar</a>.</p>
+    <div class="stop-nav"><button class="btn" data-go="prev">Previous: About</button><button class="btn primary" data-go="next">Next: Models and data</button></div>
   </section>
 
   <section class="stop" id="use" data-k="2" aria-labelledby="use-h">
-    <h2 id="use-h" tabindex="-1">Models and data you can use</h2>
+    <h2 id="use-h" tabindex="-1">Models and data</h2>
     <div class="cards">
-      <article class="card blue"><h3>Indic-Speak</h3><p>Text-to-speech for 22 Indian languages and English, from Bodhan AI and AI4Bharat. A 3B model built on Llama 3.2, with 95 voices, a free-text style prompt and about 200 ms to the first audio. It reads native and Latin script in the same sentence.</p><a href="https://huggingface.co/bodhan-ai/indic-speak">Model card</a></article>
-      <article class="card"><h3>Indic-Speak v2: Clove <span class="beta">Beta</span></h3><p>The next Indic-Speak, now in beta. Follow Bodhan AI on Hugging Face to hear it first.</p><a href="https://huggingface.co/bodhan-ai">Bodhan AI on Hugging Face</a></article>
-      <article class="card"><h3>Indic Parler-TTS</h3><p>Type a sentence, then type how it should sound: who is speaking, how fast, how expressive, how clean the recording. 20 Indic languages and English.</p><a href="https://huggingface.co/ai4bharat/indic-parler-tts">Model card</a><a href="https://huggingface.co/spaces/ai4bharat/indic-parler-tts">Try the demo</a></article>
-      <article class="card"><h3>IndicVoices-R</h3><p>The largest multi-speaker TTS corpus for Indian languages. Data and code are open.</p><a href="https://github.com/AI4Bharat/IndicVoices-R">Get the data</a></article>
-      <article class="card"><h3>Rasa</h3><p>Studio-recorded expressive speech, with emotions, for Indian languages.</p><a href="https://ai4bharat.iitm.ac.in/rasa/v1/">Listen to Rasa</a></article>
-      <article class="card"><h3>ot-flow-matching-tts</h3><p>A flow-matching diffusion transformer for speech synthesis and speech editing.</p><a href="https://github.com/AshwinSankar17/ot-flow-matching-tts">Read the code</a></article>
-      <article class="card"><h3>astravani</h3><p>A small toolkit that takes the boilerplate out of preparing TTS data.</p><a href="https://github.com/AshwinSankar17/astravani">Read the code</a></article>
+      <article class="card blue"><h3>Indic-Speak</h3><p>Open-weight text-to-speech for 22 Indian languages and English, from Bodhan AI and AI4Bharat. A 3B-parameter model built on Llama 3.2, with 95 voices, free-text style prompts and about 200 ms to first audio. It handles native and Latin script in the same sentence.</p><a href="https://huggingface.co/bodhan-ai/indic-speak">Model card</a></article>
+      <article class="card"><h3>Indic-Speak v2 (Clove) <span class="beta">Beta</span></h3><p>The second generation of Indic-Speak, currently in beta. Release updates will appear on Bodhan AI's Hugging Face page.</p><a href="https://huggingface.co/bodhan-ai">Bodhan AI on Hugging Face</a></article>
+      <article class="card"><h3>Indic Parler-TTS</h3><p>Description-guided text-to-speech: specify the speaker, pace, expressiveness and recording quality in plain text. 20 Indian languages and English, built with Hugging Face.</p><a href="https://huggingface.co/ai4bharat/indic-parler-tts">Model card</a><a href="https://huggingface.co/spaces/ai4bharat/indic-parler-tts">Demo</a></article>
+      <article class="card"><h3>IndicVoices-R</h3><p>The largest multi-speaker TTS corpus for Indian languages: 1,704 hours from 10,496 speakers. Data and code are openly available.</p><a href="https://github.com/AI4Bharat/IndicVoices-R">Dataset</a></article>
+      <article class="card"><h3>Rasa</h3><p>Expressive TTS data for Indian languages, recorded in a studio, covering neutral speech and the six basic emotions.</p><a href="https://ai4bharat.iitm.ac.in/rasa/v1/">Dataset</a></article>
+      <article class="card"><h3>ot-flow-matching-tts</h3><p>A flow-matching diffusion transformer for speech synthesis and speech editing.</p><a href="https://github.com/AshwinSankar17/ot-flow-matching-tts">Code</a></article>
+      <article class="card"><h3>astravani</h3><p>A toolkit for preparing speech datasets for TTS training.</p><a href="https://github.com/AshwinSankar17/astravani">Code</a></article>
     </div>
-    <div class="stop-nav"><button class="btn" data-go="prev">Back to Papers</button><button class="btn primary" data-go="next">Next stop: Bodhan AI</button></div>
+    <div class="stop-nav"><button class="btn" data-go="prev">Previous: Papers</button><button class="btn primary" data-go="next">Next: Bodhan AI</button></div>
   </section>
 
   <section class="stop short" id="bodhan" data-k="3" aria-labelledby="bodhan-h">
     <h2 id="bodhan-h" tabindex="-1">Bodhan AI</h2>
-    <p>At <a href="https://github.com/Bodhan-AI">Bodhan AI</a> I work on the open-weight speech models behind India's education stack, built for classrooms and the languages students actually speak. Our first text-to-speech release, <a href="https://huggingface.co/bodhan-ai/indic-speak">Indic-Speak</a>, reads lessons aloud in 22 Indian languages and English. Its successor, Clove, is in beta.</p>
+    <p><a href="https://bodhan.ai/">Bodhan AI</a>, incubated at IIT Madras, builds open-weight AI for education in Indian languages. On the speech team I work on the text-to-speech and speech recognition models in that stack. Our first TTS release, <a href="https://huggingface.co/bodhan-ai/indic-speak">Indic-Speak</a>, is available now; its successor, Clove, is in beta.</p>
     <div class="hire">
-      <h3 style="font-size:1.3rem;margin:0 0 .5rem">The Speech team is hiring</h3>
-      <p>Engineers and product people. The quickest way to get our attention is a pull request: pick something in the Bodhan AI Cookbook you can improve and send it.</p>
-      <a class="btn" href="https://github.com/Bodhan-AI/Bodhan-AI-Cookbook">Open the cookbook</a>
+      <h3 style="font-size:1.3rem;margin:0 0 .5rem">The speech team is hiring</h3>
+      <p>We have openings in engineering and product. The best way to apply is to contribute: pick an issue or an improvement in the Bodhan AI Cookbook and open a pull request.</p>
+      <a class="btn" href="https://github.com/Bodhan-AI/Bodhan-AI-Cookbook">View the Cookbook</a>
     </div>
-    <div class="stop-nav"><button class="btn" data-go="prev">Back to Models and data</button><button class="btn primary" data-go="next">Next stop: Blog</button></div>
+    <div class="stop-nav"><button class="btn" data-go="prev">Previous: Models and data</button><button class="btn primary" data-go="next">Next: Blog</button></div>
   </section>
 
   <section class="stop short" id="blog" data-k="4" aria-labelledby="blog-h">
@@ -178,12 +179,12 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
     <p class="empty">No posts yet.</p>
     {% endif %}
     <p style="margin-top:1rem"><a class="btn" href="{{ '/blog/' | relative_url }}">All posts</a></p>
-    <div class="stop-nav"><button class="btn" data-go="prev">Back to Bodhan AI</button><button class="btn primary" data-go="next">Next stop: Write to me</button></div>
+    <div class="stop-nav"><button class="btn" data-go="prev">Previous: Bodhan AI</button><button class="btn primary" data-go="next">Next: Contact</button></div>
   </section>
 
   <section class="stop short" id="contact" data-k="5" aria-labelledby="contact-h">
-    <h2 id="contact-h" tabindex="-1">Write to me</h2>
-    <p>Collaborations on speech data, evaluation and Indian-language TTS are always welcome.</p>
+    <h2 id="contact-h" tabindex="-1">Contact</h2>
+    <p>I welcome collaborations on speech data, evaluation and text-to-speech for Indian languages.</p>
     <p><a href="mailto:ashwins1211@gmail.com" style="font-size:1.25rem;font-weight:600">ashwins1211@gmail.com</a></p>
     <ul class="tags">
       <li><a href="https://github.com/AshwinSankar17">GitHub</a></li>
@@ -192,8 +193,8 @@ html.ride,html.ride body{height:100%;overflow:hidden;overscroll-behavior:none}
       <li><a href="https://www.linkedin.com/in/ashwin-s2000">LinkedIn</a></li>
       <li><a href="https://x.com/_iunravel">X</a></li>
     </ul>
-    <p class="credits" style="margin-top:1.2rem">The ride is built in the browser with three.js and the MIT-licensed <a href="https://github.com/xikhar/papercraft">papercraft</a> kit by Shikhar. Type is Spectral and Noto Sans, under the SIL Open Font License.</p>
-    <div class="stop-nav"><button class="btn" data-go="prev">Back to Blog</button><button class="btn primary" data-go="first">Ride back to Central</button></div>
+    <p class="credits" style="margin-top:1.2rem">Built with three.js and the <a href="https://github.com/xikhar/papercraft">papercraft</a> kit by Shikhar (MIT License). Set in Spectral and Noto Sans (SIL Open Font License).</p>
+    <div class="stop-nav"><button class="btn" data-go="prev">Previous: Blog</button><button class="btn primary" data-go="first">Back to the start</button></div>
   </section>
 </main>
 

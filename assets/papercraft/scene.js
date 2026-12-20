@@ -52,7 +52,7 @@ const C = {
 const trackZ = (x) => 1.2 + Math.sin(x * 0.021 + 0.6) * 3.2 + Math.sin(x * 0.068 + 1.9) * 1.2;
 const trackSlope = (x) => (trackZ(x + 0.05) - trackZ(x - 0.05)) / 0.1;
 const LEG = 124;
-const STOPS = [0, 1, 2, 3, 4, 5].map((k) => k * LEG);   // the stations (x of each board): Central, Papers, Models and data, Bodhan AI, Blog, Write to me
+const STOPS = [0, 1, 2, 3, 4, 5].map((k) => k * LEG);   // the stations (x of each board): About, Papers, Models and data, Bodhan AI, Blog, Contact
 const STOP_NOSE = (k) => STOPS[k] + 4;                    // the train halts with its cab beside the board
 const RIDE = { x0: STOPS[0] };
 const X0 = -45, X1 = STOPS[5] + 50;
@@ -77,7 +77,7 @@ const behind = (x, d) => trackZ(x) - d;
 // ---- 1. the printed ground: a city plan, printed in tiles along the line -------------------------------------------------
 const trackPts = []; for (let x = X0; x <= X1; x += 0.5) trackPts.push([x, trackZ(x)]);
 const offsetLine = (d, x0 = X0, x1 = X1) => { const p = []; for (let x = x0; x <= x1; x += 1) p.push([x, trackZ(x) + d]); return p; };
-// water: the river (Central -> Papers), the harbour basin (Bodhan AI -> Blog), the sea (Blog -> the end of the line)
+// water: the river (About -> Papers), the harbour basin (Bodhan AI -> Blog), the sea (Blog -> the end of the line)
 const RIVER = P2.pathLine([[54, 30], [57, 14], [61, trackZ(61)], [64, -12], [60, -28], [66, -46]]);
 const HARBOUR = { x0: 410, x1: 470 };
 const SEA = { x0: 540 };
@@ -449,7 +449,7 @@ const person = (seed) => P2.drawnPiece((g, ink) => {
   if (sari) { g.fillStyle = ink(P2.shade(shirt, -0.25), 'print'); D.poly(g, [[-0.22 * s, 1.3 * s], [0.0, 1.32 * s], [0.25 * s, 0.4 * s], [0.15 * s, 0.35 * s]]); }
 }, { w: 0.9, h: 1.95, name: 'person' });
 const bench = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3e4a52'); D.rect(g, -0.9, 0, 0.1, 0.45); D.rect(g, 0.8, 0, 0.1, 0.45); g.fillStyle = ink(C.ochre); D.rect(g, -1.0, 0.4, 2.0, 0.14, 0.03); D.rect(g, -1.0, 0.62, 2.0, 0.22, 0.03); D.rect(g, -0.85, 0.45, 0.1, 0.3); D.rect(g, 0.75, 0.45, 0.1, 0.3); }, { w: 2.2, h: 1.0, name: 'bench' });
-// a station board: yellow, black lettering on two legs (Central in Tamil, Hindi and English; the other stops are
+// a station board: yellow, black lettering on two legs (About in Tamil, Hindi and English; the other stops are
 // the site's sections, with a small second line)
 const stationBoard = ({ name, sub = null, scripts = null }) => {
   const pts = P2.fromDrawing((g) => { D.rect(g, -1.85, 0, 0.16, 2.0); D.rect(g, 1.69, 0, 0.16, 2.0); D.rect(g, -2.1, 1.55, 4.2, 1.6, 0.06); }, { w: 4.4, h: 3.3, name: 'board' });
@@ -469,8 +469,8 @@ const stationBoard = ({ name, sub = null, scripts = null }) => {
   }];
 };
 const BOARDS = [
-  { name: 'CENTRAL', scripts: ['சென்ட்ரல்', 'सेंट्रल'] }, { name: 'PAPERS', sub: '2022 to 2026' }, { name: 'MODELS AND DATA', sub: 'open weights' },
-  { name: 'BODHAN AI', sub: 'speech team' }, { name: 'BLOG', sub: 'notes' }, { name: 'WRITE TO ME', sub: 'terminus' },
+  { name: 'ABOUT', scripts: ['அறிமுகம்', 'परिचय'] }, { name: 'PAPERS', sub: '2022–2026' }, { name: 'MODELS AND DATA', sub: 'open weights' },
+  { name: 'BODHAN AI', sub: 'speech team' }, { name: 'BLOG', sub: 'notes' }, { name: 'CONTACT', sub: 'terminus' },
 ];
 // buffer stop at the end of the line: a striped beam on two posts
 const bufferStop = () => P2.drawnPiece((g, ink) => {
@@ -661,14 +661,14 @@ function buildWorld() {
   const seaside = (x) => x > SEA.x0 - 8;
 
   // ---- the stations: platform, name board, departures board, signal, lamps, pigeons on the piazza
-  const NAMES = ['Central', 'Papers', 'Models and data', 'Bodhan AI', 'Blog', 'Write to me'];
+  const NAMES = ['About', 'Papers', 'Models and data', 'Bodhan AI', 'Blog', 'Contact'];
   const platformFace = (x) => popup(P2.roughen(P2.shape.rect(14, 0.9), rnd, { amp: 0.004 }), (P) => { P.gradient('#e4ded2', '#c9c2b4', 0.5); P.felt(0.5); P.marks('panel', { color: '#9b958a', alpha: 0.3, size: 0.1 }); P.layer(P2.shape.rect(14.2, 0.18).map(([a, b]) => [a, b + 0.72]), C.board, { lip: 0.6 }); P.innerShade('#4a3f30', { alpha: 0.3, blurPx: 8 }); }, { x, z: trackZ(x) - 2.3, yaw: -Math.atan(trackSlope(x)) });
   STOPS.forEach((sx, k) => {
     block(sx + 4, behind(sx + 4, 8.6), 6);
     at(sx - 9, () => {
       platformFace(sx);
       boards[k] = popup(...stationBoard(BOARDS[k]), { x: sx + 1, z: trackZ(sx + 1) - 3.6, yaw: CAM_YAW * 0.5 - Math.atan(trackSlope(sx + 1)) * 0.6, res: 1.2 });
-      const fa = flipBoard([NAMES[k].toUpperCase(), 'ARRIVING']), fb = flipBoard(k < 5 ? ['NEXT  ' + NAMES[k + 1].toUpperCase(), 'ON TIME'] : ['TERMINUS', 'THANK YOU']);
+      const fa = flipBoard([NAMES[k].toUpperCase(), 'ARRIVING']), fb = flipBoard(k < 5 ? ['NEXT  ' + NAMES[k + 1].toUpperCase(), 'ON TIME'] : ['TERMINUS', 'END OF THE LINE']);
       const ma = H.printed(fa[0], fa[1], { res: 1.1 }), mb = H.printed(fb[0], fb[1], { res: 1.1 });
       const fh = popup(fa[0], null, { materials: ma, x: sx - 5, z: trackZ(sx - 5) - 3.9, yaw: CAM_YAW * 0.5 - Math.atan(trackSlope(sx - 5)) * 0.6 });
       H.glowing(fh.group); flips[k] = { h: fh, a: ma, b: mb };
@@ -686,7 +686,7 @@ function buildWorld() {
 
   // ---- the landmarks: each stop's district, and something different on every leg
   const land = (x, d, r, fn) => { const z = behind(x, d); block(x, z - 2, r); at(x - r - 4, () => fn(x, z)); };
-  // Central: the station hall, a portal under a broken pediment
+  // About: the station hall, a portal under a broken pediment
   land(8, 11.2, 9, (x, z) => pomo(x, z, { w: 16, wallH: 7.5, d: 5, col: C.rose, accent: C.teal, gesture: 'portal', topper: 'pediment', seed: 701 }));
   // the river, crossed on a bridge
   at(52, () => { for (const s of [-1, 1]) popup(...parapet(11), { x: 61.5, z: trackZ(61.5) + s * 2.0, yaw: -Math.atan(trackSlope(61.5)), level: true }); });
@@ -857,7 +857,7 @@ else H.setCameraController((t, dt, ctx) => {
   for (let i = ride.timers.length - 1; i >= 0; i--) if (ride.clock >= ride.timers[i][0]) { const fn = ride.timers[i][1]; ride.timers.splice(i, 1); fn(); }
   placeTrain(ride.nose);
   pigeonHome.set(ride.nose, 0, trackZ(ride.nose));
-  // morning at Central, gold by the harbour, dusk at the end of the line
+  // morning at the first stop, gold by the harbour, dusk at the end of the line
   const p = Math.max(0, Math.min(1, (ride.nose - STOP_NOSE(0)) / span));
   if (Math.abs(p - moodAt) > 0.002) { moodAt = p; if (p < 0.55) H.mixMood(DAY_M, GOLD_M, p / 0.55); else H.mixMood(GOLD_M, DUSK_M, (p - 0.55) / 0.45); }
   // the camera follows a beat behind: the train visibly pulls away, then brakes back into its place in frame. On the
