@@ -34,10 +34,7 @@ We then fine-tuned FastPitch and VITS models on the original data plus these rec
 
 Eight expert listeners rated each synthesised word as intelligible or not, counting partially intelligible words as errors. Adding the volunteer recordings reduced OOV errors substantially for both models and both languages:
 
-| Model | Hindi | Tamil |
-|---|---|---|
-| FastPitch | −40.6% | −36.3% |
-| VITS | −22.5% | −30.9% |
+<figure class="pfig" data-kind="bars" markdown="0"><script type="application/json">{"title": "Fewer mispronounced unseen words after adding two days of volunteer recordings", "sub": "Relative reduction in out-of-vocabulary intelligibility errors", "format": "pct", "max": 50, "ticks": [0, 25, 50], "labelHead": "Model and language", "valueHead": "Error reduction", "alt": "Bar chart of error reductions: FastPitch Hindi 40.6%, FastPitch Tamil 36.3%, VITS Tamil 30.9%, VITS Hindi 22.5%.", "source": "Source: IndicOOV paper, Table 2.", "rows": [{"label": "FastPitch, Hindi", "value": 40.6, "mark": true}, {"label": "FastPitch, Tamil", "value": 36.3}, {"label": "VITS, Tamil", "value": 30.9}, {"label": "VITS, Hindi", "value": 22.5, "mark": true}]}</script></figure>
 
 Crucially, the voice did not change. Speaker similarity and perceptual quality stayed comparable to the original models: for the Hindi FastPitch female voice, speaker similarity went from 0.80 to 0.79 and ViSQOL from 3.02 to 3.09. The model learned the missing sounds from the volunteers but kept speaking in the original artist's voice.
 

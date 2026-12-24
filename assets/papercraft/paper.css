@@ -104,3 +104,52 @@ p{margin:0 0 1rem}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 /* phones: a long article stays square to the screen (a tilt this tall pushes it past the edge) with a margin either side */
 @media (max-width:640px){.sheet-page{transform:none;margin:1rem .6rem var(--g)}}
+/* paper figures in posts (figures.js): bars are paper strips hinged at the baseline, steps are cards that fold up */
+.pfig{max-width:none!important;margin:1.8rem 0 2rem;padding:1.1rem 1.2rem .9rem;background:var(--paper),var(--core);border-radius:2px 4px 3px 5px;box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact)}
+.pfig-head{display:grid;gap:.15rem;margin:0 0 1rem}
+.pfig-head b{font-size:1.02rem;font-weight:600}
+.pfig-head span{font-size:.88rem;font-style:italic;opacity:.8}
+.pfig-plot{--nw:10.5rem;--endw:3.2rem;position:relative;padding-bottom:1.5rem}
+.pfig-bars{position:relative;z-index:1;display:grid;gap:.55rem}
+.pfig-row{display:grid;grid-template-columns:var(--nw) 1fr;align-items:center;gap:.8rem}
+.pfig-name{font-size:.86rem;line-height:1.2;text-align:right}
+.pfig-track{position:relative;height:1.15rem;margin-right:var(--endw)}
+.pfig-bar{position:absolute;left:0;top:0;bottom:0;display:block;background:#a3402b;border-radius:0 4px 4px 0;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 0 0 1px rgb(74 30 20 / .55),2px 2px 1px rgb(74 44 30 / .35);transform-origin:0 50%;outline-offset:3px}
+.pfig-val{position:absolute;top:50%;transform:translateY(-50%);font-size:.84rem;font-weight:600;white-space:nowrap}
+.pfig-grid{position:absolute;top:-.3rem;bottom:0;left:calc(var(--nw) + .8rem);right:var(--endw);pointer-events:none}
+.pfig-tick{position:absolute;top:0;bottom:1.25rem;border-left:1px dashed rgb(59 37 22 / .28)}
+.pfig-tick i{position:absolute;bottom:-1.3rem;transform:translateX(-50%);font-style:normal;font-size:.74rem;opacity:.75;white-space:nowrap}
+.pfig-axis{margin:.2rem 0 0 calc(var(--nw) + .8rem);font-size:.78rem;font-style:italic;opacity:.8}
+.pfig-src{margin:.6rem 0 0;font-size:.78rem;opacity:.75}
+.pfig-data{margin-top:.4rem;font-size:.85rem}
+.pfig-data summary{cursor:pointer;width:max-content;text-decoration:underline;text-decoration-color:rgb(163 64 43 / .5);text-underline-offset:.18em}
+.pfig-data table{margin:.6rem 0 0}
+.pfig-tip{position:absolute;z-index:50;pointer-events:none;padding:.3rem .55rem;font:500 .82rem/1.3 var(--serif);color:var(--ink);background:var(--paper),var(--core);box-shadow:var(--cut),var(--contact);border-radius:2px 3px 2px 4px;opacity:0}
+.pfig-tip.on{opacity:1}
+.pfig-steps{list-style:none;margin:0;padding:0 0 0 1.3rem;display:grid;gap:.55rem;counter-reset:s;perspective:900px;position:relative}
+.pfig-steps::before{content:"";position:absolute;left:.45rem;top:.9rem;bottom:.9rem;border-left:1.5px dashed rgb(59 37 22 / .4)}
+.pfig-step{position:relative;display:grid;grid-template-columns:11rem 1fr;gap:.2rem 1rem;align-items:baseline;padding:.55rem .8rem;background:var(--paper),var(--page);border-radius:2px 4px 3px 5px;box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact);transform-origin:50% 0;counter-increment:s}
+.pfig-step b{display:block;font-size:.95rem;font-weight:600}
+.pfig-step::before{content:"";position:absolute;left:-1.12rem;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--core)}
+.pfig-step b::before{content:counter(s) ". ";color:var(--accent)}
+.pfig-step span{display:block;font-size:.88rem;line-height:1.4}
+/* the fold: strips start edge-on and swing flat about their hinge, a little past and back, one after another */
+.pfig-bars{perspective:700px}
+.pfig.folded .pfig-bar{transform:rotateY(-88deg)}
+.pfig.folded .pfig-val{opacity:0}
+.pfig.folded .pfig-step{transform:rotateX(88deg)}
+.pfig.open .pfig-bar{transform:none;transition:transform .7s cubic-bezier(.3,1.45,.5,1) calc(var(--i) * 90ms)}
+.pfig.open .pfig-val{opacity:1;transition:opacity .2s linear calc(var(--i) * 90ms + .55s)}
+.pfig.open .pfig-step{transform:none;transition:transform .65s cubic-bezier(.3,1.4,.5,1) calc(var(--i) * 120ms)}
+@media (max-width:640px){
+  .pfig{padding:.9rem .8rem .8rem;margin-left:-.2rem;margin-right:-.2rem}
+  .pfig-plot{--nw:0rem;--endw:2.8rem}
+  .pfig-row{grid-template-columns:1fr;gap:.2rem}
+  .pfig-name{text-align:left}
+  .pfig-grid{left:0}
+  .pfig-axis{margin-left:0}
+  .pfig-tick{bottom:1.25rem}
+  .pfig-step{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.pfig .pfig-bar,.pfig .pfig-step{transition:none!important;transform:none!important}}

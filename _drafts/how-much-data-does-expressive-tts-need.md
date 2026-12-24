@@ -27,6 +27,8 @@ Artists were paid industry rates and consented to their voices being used to tra
 
 We trained FastPitch models on Tamil neutral data of different sizes. One hour of randomly chosen sentences covered 49% of the language's syllables and produced barely intelligible speech, with a character error rate of 0.81. One hour of syllabically balanced sentences covered 73% of syllables and cut the error rate to 0.074, comparable to five hours of random data (0.085). Below one hour, no configuration produced intelligible speech.
 
+<figure class="pfig" data-kind="bars" markdown="0"><script type="application/json">{"title": "Selecting sentences for syllable coverage beats recording more of them", "sub": "Character error rate of Tamil neutral TTS (lower is better)", "max": 1, "ticks": [0, 0.25, 0.5, 0.75, 1], "labelHead": "Training data", "valueHead": "CER", "alt": "Bar chart of character error rate: one hour of random sentences 0.812, one hour of syllable-balanced sentences 0.074, five hours of random sentences 0.085.", "source": "Source: Rasa, Table 2.", "rows": [{"label": "1 hour, random sentences", "value": 0.812, "mark": true}, {"label": "1 hour, syllable-balanced", "value": 0.074, "mark": true}, {"label": "5 hours, random sentences", "value": 0.085, "mark": true}]}</script></figure>
+
 If your recording budget is small, spend it on carefully selected sentences rather than more random ones.
 
 ## Finding 2: expressiveness arrives quickly

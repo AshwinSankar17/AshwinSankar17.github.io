@@ -25,10 +25,7 @@ The corpus covers Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marath
 
 To mine aligned pairs at this scale, we built ST-Aligner, a four-stage pipeline:
 
-1. **Normalisation.** Audio is resampled to 16 kHz mono and transcripts are cleaned.
-2. **Punctuation restoration.** Spoken-language transcripts often lack sentence boundaries. Existing punctuation tools performed poorly on them, so we restored punctuation with Llama-3.1-405B-Instruct.
-3. **Audio–transcript alignment.** The NeMo Forced Aligner, with IndicConformer for Indian languages and FastConformer for English, aligns each sentence to its audio, after Silero VAD splits long recordings.
-4. **Translation alignment.** SONAR sentence embeddings match each sentence to its translation by cosine similarity.
+<figure class="pfig" data-kind="steps" markdown="0"><script type="application/json">{"kind": "steps", "title": "ST-Aligner: from a transcribed recording to aligned translation pairs", "steps": [{"title": "Normalise", "text": "Resample audio to 16 kHz mono and clean the transcripts."}, {"title": "Restore punctuation", "text": "Llama-3.1-405B-Instruct adds the sentence boundaries spoken transcripts lack."}, {"title": "Align audio", "text": "Silero VAD splits long audio; the NeMo Forced Aligner matches each sentence to its speech."}, {"title": "Align translations", "text": "SONAR embeddings pair each sentence with its translation by cosine similarity."}]}</script></figure>
 
 Every pair carries two scores: an alignment score for how well the audio matches the transcript, and a mining score for how well the transcript matches its translation. We release the full corpus with both scores rather than a single filtered version, so users can choose their own trade-off between size and precision. For training, we kept pairs with a mining score of at least 0.6 and an alignment score of at least 0.8.
 
@@ -39,6 +36,8 @@ We fine-tuned SeamlessM4T-v2-Large, a direct speech translation model, on the fi
 The results, measured in chrF++ and averaged across languages, depend on the direction of translation.
 
 **Indian languages to English.** IndicSeamless was the strongest system on both test sets: 54.4 on FLEURS and 56.4 on our BhasaAnuvaad test set, against 47.2 and 46.2 for the original SeamlessM4T. That is a gain of about 10 chrF++ on our test set, and it also beats the best cascade (IndicConformer with IndicTrans2, at 52.6 and 51.4).
+
+<figure class="pfig" data-kind="bars" markdown="0"><script type="application/json">{"title": "Translating Indian-language speech into English", "sub": "chrF++ on the BhasaAnuvaad test set, averaged across languages (higher is better)", "max": 60, "ticks": [0, 20, 40, 60], "labelHead": "System", "valueHead": "chrF++", "alt": "Bar chart of chrF++ into English: IndicSeamless 56.4, IndicConformer plus IndicTrans2 51.4, SeamlessM4T ASR plus IndicTrans2 50.6, SeamlessM4T cascade 49.2, SeamlessM4T direct 46.2, Azure 39.4.", "source": "Source: BhasaAnuvaad, Table 2.", "rows": [{"label": "IndicSeamless (ours)", "value": 56.4, "mark": true}, {"label": "IndicConformer + IndicTrans2", "value": 51.4}, {"label": "SeamlessM4T ASR + IndicTrans2", "value": 50.6}, {"label": "SeamlessM4T cascade", "value": 49.2}, {"label": "SeamlessM4T (direct)", "value": 46.2, "mark": true}, {"label": "Azure", "value": 39.4}]}</script></figure>
 
 **English to Indian languages.** Here direct and cascaded systems are closely matched. IndicSeamless improved substantially on the original SeamlessM4T (44.8 against 33.2 on our test set), but a cascade of Whisper and IndicTrans2 was marginally ahead on both test sets (44.8 on ours, 50.4 against 49.5 on FLEURS).
 

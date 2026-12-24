@@ -37,15 +37,7 @@ Every system received identical text with default voices, no style prompts and n
 
 We fitted a Bradley–Terry model to the pairwise outcomes and mapped it to an Elo-style scale, with 95% confidence intervals from 500 bootstrap resamples. A system counts as strictly better than another only when its interval lies entirely above the other's.
 
-| Rank | System | Score (± 95% CI) | Win rate |
-|---|---|---|---|
-| 1 | Gemini 2.5 Pro TTS | 1128.5 ± 3 | 70% |
-| 2 | ElevenLabs v3 | 1056.3 ± 2 | 57% |
-| 2 | Sonic 3 | 1050.8 ± 3 | 56% |
-| 4 | Bulbul v3 (beta) | 1021.9 ± 3 | 52% |
-| 5 | Speech 2.8 HD | 993.9 ± 6 | 47% |
-| 6 | GPT-4o mini TTS | 942.8 ± 4 | 40% |
-| 7 | Indic F5 | 805.8 ± 3 | 19% |
+<figure class="pfig" data-kind="bars" markdown="0"><script type="application/json">{"title": "How often each system won its comparisons", "sub": "Share of pairwise comparisons won, across all ten languages; ordered by Bradley–Terry score", "format": "pct", "max": 100, "ticks": [0, 25, 50, 75, 100], "labelHead": "System", "valueHead": "Win rate", "extraHead": "Score (± 95% CI)", "alt": "Bar chart of win rates: Gemini 2.5 Pro TTS 70%, ElevenLabs v3 57%, Sonic 3 56%, Bulbul v3 beta 52%, Speech 2.8 HD 47%, GPT-4o mini TTS 40%, Indic F5 19%.", "source": "Source: Preferences of a Voice-First Nation, Table 2. Scores are on an Elo-style scale with 95% bootstrap intervals.", "rows": [{"label": "Gemini 2.5 Pro TTS", "value": 70, "extra": "1128.5 ± 3", "mark": true}, {"label": "ElevenLabs v3", "value": 57, "extra": "1056.3 ± 2"}, {"label": "Sonic 3", "value": 56, "extra": "1050.8 ± 3"}, {"label": "Bulbul v3 (beta)", "value": 52, "extra": "1021.9 ± 3"}, {"label": "Speech 2.8 HD", "value": 47, "extra": "993.9 ± 6"}, {"label": "GPT-4o mini TTS", "value": 40, "extra": "942.8 ± 4"}, {"label": "Indic F5", "value": 19, "extra": "805.8 ± 3", "mark": true}]}</script></figure>
 
 Gemini 2.5 Pro TTS ranked first in nine of the ten languages and led in almost every domain; in Marathi it was close to parity with ElevenLabs v3. ElevenLabs v3 and Sonic 3 were statistically indistinguishable. Not every system supports every language, so the number of comparisons differs: Speech 2.8 HD, for example, was evaluated in only two languages.
 

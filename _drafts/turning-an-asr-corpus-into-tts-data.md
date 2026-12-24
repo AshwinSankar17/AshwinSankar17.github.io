@@ -11,11 +11,9 @@ Speech recognition, however, has a much larger resource. IndicVoices, collected 
 
 ## The restoration pipeline
 
-We used only the 44.1 kHz recordings of read and extempore speech, discarding clips longer than 30 seconds, and passed them through three restoration models:
+We used only the 44.1 kHz recordings of read and extempore speech, discarding clips longer than 30 seconds, and passed them through three restoration models before filtering:
 
-1. **HTDemucs** to separate speech from background sounds
-2. **VoiceFixer** to remove reverberation
-3. **DeepFilterNet3** to remove the artefacts VoiceFixer itself introduces
+<figure class="pfig" data-kind="steps" markdown="0"><script type="application/json">{"kind": "steps", "title": "From a crowd-sourced ASR clip to a TTS training utterance", "steps": [{"title": "Separate", "text": "HTDemucs splits speech from background sounds."}, {"title": "Dereverberate", "text": "VoiceFixer removes the room's echo."}, {"title": "Enhance", "text": "DeepFilterNet3 removes artefacts VoiceFixer introduces."}, {"title": "Filter", "text": "Keep clips that pass thresholds on reverberation, noise, duration, pitch and speaking rate."}, {"title": "Verify text", "text": "Keep clips whose two independent transcripts agree within 5% CER."}]}</script></figure>
 
 We then kept only utterances that met strict acoustic thresholds:
 
@@ -25,7 +23,7 @@ We then kept only utterances that met strict acoustic thresholds:
 - **Pitch**: mean at most 350 Hz, standard deviation at most 150 Hz, to exclude clips where restoration had distorted the voice
 - **Speaking rate**: at most 30 characters per second
 
-IndicVoices transcripts were produced in two independent passes, so we also excluded any utterance where the two transcripts disagreed by more than 5% character error rate. Finally, audio was loudness-normalised. Text was left verbatim, without normalisation.
+IndicVoices transcripts were produced in two independent passes, so the last step excludes any utterance where the two disagree by more than 5% character error rate. Finally, audio was loudness-normalised. Text was left verbatim, without normalisation.
 
 ## The dataset
 
