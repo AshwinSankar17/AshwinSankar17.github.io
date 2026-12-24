@@ -98,7 +98,9 @@ p{margin:0 0 1rem}
 .article pre{max-width:none;overflow-x:auto;background:var(--paper),var(--page2);padding:1rem 1.1rem;border-radius:3px;box-shadow:var(--cut);font-size:.88rem;line-height:1.5}
 .article pre code{background:none;padding:0}
 .article hr{border:0;border-top:1px dashed rgb(59 37 22 / .4);margin:2rem 0}
-.article table{border-collapse:collapse;font-size:.95rem;margin:0 0 1rem}
+.article table{border-collapse:collapse;font-size:.95rem;margin:0 0 1rem;display:block;max-width:100%;overflow-x:auto}
 .article th,.article td{border-bottom:1px solid rgb(59 37 22 / .25);padding:.4rem .7rem;text-align:left}
 .post-foot{margin-top:2.4rem;padding-top:1.2rem;border-top:1px dashed rgb(59 37 22 / .4);display:flex;flex-wrap:wrap;gap:.8rem}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+/* phones: a long article stays square to the screen (a tilt this tall pushes it past the edge) with a margin either side */
+@media (max-width:640px){.sheet-page{transform:none;margin:1rem .6rem var(--g)}}
